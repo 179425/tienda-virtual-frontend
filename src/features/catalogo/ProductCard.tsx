@@ -1,29 +1,38 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Producto } from "@/lib/supabase/types";
-import { formatearPrecio } from "./data";
+import { ProductoLista } from "@/lib/supabase/types";
+import { formatearPrecio } from "@/lib/formato";
+import { ImagenProducto } from "@/components/ui/ImagenProducto";
 
-export function ProductCard({ producto }: { producto: Producto }) {
+export function ProductCard({ producto }: { producto: ProductoLista }) {
+  const agotado = producto.stock <= 0;
+
   return (
     <Link
       href={`/producto/${producto.slug}`}
       className="group block overflow-hidden rounded-2xl bg-white/60 shadow-sm ring-1 ring-bordeSuave/20 transition-transform hover:-translate-y-1"
     >
       <div className="torn-leaf-edge relative aspect-[4/5] overflow-hidden bg-fondoSuave">
-        <Image
+        <ImagenProducto
           src={producto.imagen}
           alt={producto.nombre}
-          fill
           sizes="(max-width: 768px) 50vw, 25vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className={`object-cover transition-transform duration-300 group-hover:scale-105 ${
+            agotado ? "grayscale opacity-60" : ""
+          }`}
         />
-        {producto.stock <= 5 && (
-          <span className="absolute left-3 top-3 rounded-full bg-insigniaOfertaFondo px-3 py-1 font-mono text-[11px] text-blanco">
-            Últimas unidades
+        {agotado ? (
+          <span className="absolute left-3 top-3 rounded-full bg-textoPrincipal px-3 py-1 font-mono text-[11px] text-blanco">
+            Agotado
           </span>
+        ) : (
+          producto.stock <= 5 && (
+            <span className="absolute left-3 top-3 rounded-full bg-insigniaOfertaFondo px-3 py-1 font-mono text-[11px] text-blanco">
+              Últimas unidades
+            </span>
+          )
         )}
       </div>
-      <div className="p-4">
+      <div className={`p-4 ${agotado ? "opacity-70" : ""}`}>
         <p className="font-mono text-[11px] uppercase tracking-wider text-textoEtiqueta">
           {producto.categoria}
         </p>

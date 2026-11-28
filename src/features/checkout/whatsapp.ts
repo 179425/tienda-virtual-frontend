@@ -1,33 +1,47 @@
 import { ItemCarrito } from "@/features/carrito/store";
-import { formatearPrecio } from "@/features/catalogo/data";
+import { formatearPrecio } from "@/lib/formato";
 import { WHATSAPP_NUMERO } from "./config";
+import { DatosCliente } from "./validacion";
+import { LineaPedido } from "./tipos";
 
-export function construirMensajePedido(items: ItemCarrito[], numeroPedido?: string): string {
-  const lineas = items.map(
-    (i) =>
-      `• ${i.cantidad}x ${i.producto.nombre} — ${formatearPrecio(
-        i.producto.precio * i.cantidad
-      )}`
+export type DatosMensaje = {
+  numeroPedido?: string;
+  lineas: LineaPedido[];
+  subtotal: number;
+  domicilio: number;
+  total: number;
+};
+
+export function lineasDesdeCarrito(items: ItemCarrito[]): LineaPedido[] {
+  return items.map((i) => ({
+    nombre: i.producto.nombre,
+    cantidad: i.cantidad,
+    precio: i.producto.precio,
+  }));
+}
+
+export function construirMensajePedido(pedido: DatosMensaje, cliente: DatosCliente): string {
+  const lineas = pedido.lineas.map(
+    (l) => `• ${l.cantidad}x ${l.nombre} — ${formatearPrecio(l.precio * l.cantidad)}`
   );
 
-  const total = items.reduce((acc, i) => acc + i.cantidad * i.producto.precio, 0);
-
-  const mensaje = [
+  return [
     "¡Hola! Quiero hacer este pedido:",
-    ...(numeroPedido ? ["", `Pedido: ${numeroPedido}`] : []),
+    ...(pedido.numeroPedido ? ["", `Pedido: ${pedido.numeroPedido}`] : []),
     "",
     ...lineas,
     "",
-    `Total: ${formatearPrecio(total)}`,
+    `Subtotal: ${formatearPrecio(pedido.subtotal)}`,
+    ...(pedido.domicilio > 0 ? [`Domicilio: ${formatearPrecio(pedido.domicilio)}`] : []),
+    `Total: ${formatearPrecio(pedido.total)}`,
     "",
-    "Mi nombre:",
-    "Mi dirección:",
+    `Nombre: ${cliente.nombre}`,
+    `Teléfono: ${cliente.telefono}`,
+    `Dirección: ${cliente.direccion}`,
+    ...(cliente.notas ? [`Notas: ${cliente.notas}`] : []),
   ].join("\n");
-
-  return mensaje;
 }
 
-export function construirEnlaceWhatsApp(items: ItemCarrito[], numeroPedido?: string): string {
-  const mensaje = construirMensajePedido(items, numeroPedido);
+export function construirEnlaceWhatsApp(mensaje: string): string {
   return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
 }

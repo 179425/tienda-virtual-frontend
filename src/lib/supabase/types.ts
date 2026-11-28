@@ -1,4 +1,4 @@
-// Tipo que usa toda la interfaz (catálogo, producto, carrito).
+// Tipo que usa toda la interfaz (producto).
 export type Producto = {
   id: string;
   slug: string;
@@ -10,6 +10,16 @@ export type Producto = {
   imagen: string;
   stock: number;
 };
+
+// Versión liviana para listados (sin la descripción completa): es lo que se
+// envía al navegador en el catálogo, para que la página pese menos.
+export type ProductoLista = Omit<Producto, "descripcion">;
+
+// Lo mínimo que guarda el carrito de cada producto.
+export type ProductoCarrito = Pick<
+  Producto,
+  "id" | "slug" | "nombre" | "precio" | "imagen" | "stock"
+>;
 
 // Forma real de la tabla "products" en Supabase (proyecto ya existente,
 // compartido con un sistema de inventario/ventas).

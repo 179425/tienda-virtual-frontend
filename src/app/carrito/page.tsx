@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { CarritoCliente } from "@/features/carrito/CarritoCliente";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Tu carrito — SeArys",
+  robots: { index: false, follow: false },
 };
 
 export default function CarritoPage() {

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getProductos, getCategorias } from "@/features/catalogo/data";
+import { getProductosLista, getCategorias } from "@/features/catalogo/data";
 import { CatalogoCliente } from "@/features/catalogo/CatalogoCliente";
 import { getAnuncios } from "@/features/anuncios/data";
 import { AnunciosBanner } from "@/features/anuncios/AnunciosBanner";
@@ -9,8 +9,9 @@ import { AnunciosBanner } from "@/features/anuncios/AnunciosBanner";
 export const revalidate = 60;
 
 export default async function Home() {
+  // Los productos se consultan una sola vez: las categorías salen del mismo resultado.
   const [productos, categorias, anuncios] = await Promise.all([
-    getProductos(),
+    getProductosLista(),
     getCategorias(),
     getAnuncios(),
   ]);
@@ -19,7 +20,7 @@ export default async function Home() {
     <div>
       <AnunciosBanner anuncios={anuncios} categorias={categorias} />
 
-      <section id="catalogo" className="mx-auto max-w-6xl px-5 py-10">
+      <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10">
         <Suspense fallback={null}>
           <CatalogoCliente productos={productos} categorias={categorias} />
         </Suspense>

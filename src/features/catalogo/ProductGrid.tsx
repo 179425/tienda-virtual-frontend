@@ -1,7 +1,7 @@
-import { Producto } from "@/lib/supabase/types";
+import { ProductoLista } from "@/lib/supabase/types";
 import { ProductCard } from "./ProductCard";
 
-export function ProductGrid({ productos }: { productos: Producto[] }) {
+export function ProductGrid({ productos }: { productos: ProductoLista[] }) {
   if (productos.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-bordeSuave/40 py-16 text-center">

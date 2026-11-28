@@ -1,51 +1,50 @@
-import { supabase } from "@/lib/supabase/client";
 import { ItemCarrito } from "@/features/carrito/store";
+import { ProductoCarrito } from "@/lib/supabase/types";
+import { DatosCliente } from "./validacion";
+import { ResultadoPedido } from "./tipos";
 
-export type ResultadoPedido =
-  | { ok: true; numeroPedido: string }
-  | { ok: false; error: string };
+// El navegador SOLO manda qué productos y cuántos (más los datos de entrega).
+// Los precios, el stock y el total los decide el servidor (/api/pedidos).
+export async function crearPedido(
+  items: ItemCarrito[],
+  cliente: DatosCliente,
+  totalEsperado: number,
+  trampa = ""
+): Promise<ResultadoPedido> {
+  try {
+    const respuesta = await fetch("/api/pedidos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: items.map((i) => ({ id: i.producto.id, cantidad: i.cantidad })),
+        cliente,
+        totalEsperado,
+        website: trampa,
+      }),
+    });
 
-// Genera un número de pedido legible y único a partir de la fecha/hora.
-// Ej: V-M3K2P9A1
-function generarNumeroPedido(): string {
-  return `V-${Date.now().toString(36).toUpperCase()}`;
+    const datos = (await respuesta.json().catch(() => null)) as ResultadoPedido | null;
+    if (datos && typeof datos.ok === "boolean") return datos;
+
+    return { ok: false, codigo: "SERVIDOR", error: "Respuesta inesperada del servidor." };
+  } catch {
+    return { ok: false, codigo: "RED", error: "No hay conexión con la tienda." };
+  }
 }
 
-// Inserta el pedido en la tabla "pending_orders" (la misma que consume el
-// POS de facturación) para que aparezca ahí automáticamente, listo para
-// que el negocio lo cargue al carrito y lo facture.
-//
-// Forma del arreglo "items" tal como lo espera el POS (ver orders.js):
-//   { product_id: number, quantity: number, name: string }
-export async function crearPedido(items: ItemCarrito[]): Promise<ResultadoPedido> {
-  if (!supabase) {
-    return { ok: false, error: "Supabase no está configurado en la tienda." };
+// Trae precio y stock actuales de lo que hay en el carrito. Devuelve null si
+// no se pudo consultar (en ese caso el carrito se deja como está).
+export async function sincronizarProductos(ids: string[]): Promise<ProductoCarrito[] | null> {
+  try {
+    const respuesta = await fetch("/api/carrito/sincronizar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    if (!respuesta.ok) return null;
+    const datos = (await respuesta.json()) as { ok: boolean; productos?: ProductoCarrito[] };
+    return datos.ok && datos.productos ? datos.productos : null;
+  } catch {
+    return null;
   }
-  if (items.length === 0) {
-    return { ok: false, error: "El carrito está vacío." };
-  }
-
-  const numeroPedido = generarNumeroPedido();
-  const total = items.reduce((acc, i) => acc + i.cantidad * i.producto.precio, 0);
-
-  const filasItems = items.map((i) => ({
-    product_id: Number(i.producto.id),
-    quantity: i.cantidad,
-    name: i.producto.nombre,
-  }));
-
-  const { error } = await supabase.from("pending_orders").insert({
-    order_number: numeroPedido,
-    items: filasItems,
-    subtotal: total,
-    total,
-    status: "pending",
-  });
-
-  if (error) {
-    console.error("Error creando pedido en Supabase:", error.message);
-    return { ok: false, error: error.message };
-  }
-
-  return { ok: true, numeroPedido };
 }

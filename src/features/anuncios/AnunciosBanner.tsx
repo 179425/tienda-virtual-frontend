@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Anuncio } from "@/lib/supabase/types";
 import { obtenerImagenCategoria } from "@/features/categorias/imagenes";
+import { ImagenProducto } from "@/components/ui/ImagenProducto";
 
 const SEGUNDOS_POR_SLIDE = 5000;
 
-function Slide({ anuncio }: { anuncio: Anuncio }) {
+function Slide({ anuncio, prioridad }: { anuncio: Anuncio; prioridad: boolean }) {
   const contenido =
     anuncio.tipo === "video" ? (
       <video
@@ -24,6 +24,7 @@ function Slide({ anuncio }: { anuncio: Anuncio }) {
       <img
         src={anuncio.media_url}
         alt="Anuncio"
+        loading={prioridad ? "eager" : "lazy"}
         className="h-full w-full object-cover"
       />
     );
@@ -67,10 +68,9 @@ function CategoriasEnBanner({ categorias }: { categorias: string[] }) {
             className="flex shrink-0 flex-col items-center gap-1"
           >
             <span className="relative block h-12 w-12 overflow-hidden rounded-full border-2 border-blanco bg-fondoSuave shadow-sm">
-              <Image
+              <ImagenProducto
                 src={obtenerImagenCategoria(c)}
                 alt=""
-                fill
                 sizes="48px"
                 className="object-cover"
               />
@@ -123,7 +123,7 @@ export function AnunciosBanner({
           className="absolute inset-0 transition-opacity duration-700"
           style={{ opacity: i === activo ? 1 : 0 }}
         >
-          <Slide anuncio={anuncio} />
+          <Slide anuncio={anuncio} prioridad={i === 0} />
         </div>
       ))}
 

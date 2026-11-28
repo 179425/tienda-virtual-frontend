@@ -1,101 +1,134 @@
-# Verdum — Frontend de tienda virtual
+# SeArys — Frontend de tienda virtual
 
-Frontend inicial de la tienda, construido según el plan de fases 1–5 del resumen del
-proyecto: setup, catálogo, página de producto, carrito y envío de pedido por WhatsApp.
+Tienda en Next.js (App Router) + Tailwind + Zustand + Supabase. El cliente arma su
+carrito, deja sus datos de entrega y el pedido queda registrado en Supabase (para el POS
+de facturación) y se envía por WhatsApp.
 
 ## Cómo correrlo
 
 ```bash
 npm install
+cp .env.example .env.local   # y completa los valores
 npm run dev
 ```
 
-Abre http://localhost:3000
+Abre http://localhost:3000. Después de cambiar `.env.local` hay que reiniciar `npm run dev`.
 
 ## Estructura (por funcionalidad)
 
 ```
 src/
-  app/                    → rutas (Next.js App Router)
-    page.tsx              → inicio + catálogo
-    producto/[slug]/      → página de producto
-    carrito/              → página del carrito
+  app/
+    page.tsx                    → inicio + catálogo
+    producto/[slug]/            → página de producto (SEO + datos estructurados)
+    carrito/                    → carrito + datos de entrega
+    api/pedidos/                → crea el pedido (valida precios y stock en el servidor)
+    api/carrito/sincronizar/    → precios y stock actuales de lo que hay en el carrito
+    sitemap.ts, robots.ts, opengraph-image.tsx, not-found.tsx, error.tsx
   features/
-    catalogo/              → listado, tarjetas, buscador, datos de productos
-    producto/               → detalle de producto
-    carrito/                → estado global del carrito (Zustand)
-    checkout/                → armado del mensaje y enlace de WhatsApp
-  components/ui/           → Header, Footer, botones compartidos
-  lib/supabase/             → cliente y tipos, listos para conectar la base de datos real
+    catalogo/     → datos, listado, filtros, orden, tarjetas
+    producto/     → detalle de producto
+    carrito/      → estado global del carrito (Zustand)
+    checkout/     → configuración del negocio, validación, totales, WhatsApp
+    anuncios/     → banner de la home
+  components/ui/  → Header, Buscador, Footer, Boton, ImagenProducto
+  lib/            → formato, imágenes, URL del sitio, clientes de Supabase
 ```
 
-Cada funcionalidad vive en su propia carpeta para poder agregar cosas nuevas
-(favoritos, reseñas, pagos) sin tocar lo que ya funciona.
+## Ajustes del negocio — `src/features/checkout/config.ts`
 
-## Qué configurar antes de publicar
+- `WHATSAPP_NUMERO`: formato internacional sin "+" (ej: `573001234567`).
+- `COSTO_DOMICILIO`, `DOMICILIO_GRATIS_DESDE`, `PEDIDO_MINIMO`: en pesos. Con `0`/`null`
+  no se muestra ni se cobra nada.
+- `ZONA_COBERTURA`, `HORARIO_ATENCION`: textos que aparecen en el carrito y el pie de página.
 
-1. **Número de WhatsApp de la tienda**
-   Edita `src/features/checkout/config.ts` y reemplaza `WHATSAPP_NUMERO` por el número
-   real, en formato internacional sin "+" ni espacios (ej: `573001234567`).
+## Cómo funciona un pedido
 
-2. **Productos — ya conectado a Supabase**
-   El catálogo consulta la tabla real `public.products` (la misma que usa el
-   sistema de inventario/ventas). Ver `src/features/catalogo/data.ts`.
-   - `.env.local` ya tiene la URL y la anon key del proyecto.
-   - No hay columna `slug`, así que la URL de cada producto (`/producto/algo`)
-     se genera automáticamente a partir de `name`.
-   - `descripcion_corta` se genera recortando `description`.
-   - Si `image_url` viene vacío, se muestra `public/placeholder-producto.svg`.
+1. El navegador envía a `/api/pedidos` solo **qué productos y cuántos**, más los datos de entrega.
+2. El servidor lee precios y stock reales de Supabase, calcula el total, valida los datos y
+   guarda el pedido en `pending_orders`.
+3. Si cambió un precio o se acabó el stock, no se guarda: se actualiza el carrito y se avisa.
+4. Con el pedido guardado se abre WhatsApp con el detalle (con el mismo total que se registró).
+5. Si el servidor falla, la venta no se bloquea: se ofrece enviar el pedido directo por WhatsApp.
 
-3. **Importante — seguridad (Row Level Security)**
-   La anon key queda incluida en el código del navegador: cualquiera que visite
-   la tienda puede usarla para consultar Supabase directamente. Eso está bien
-   para `products`, pero esta base de datos también tiene tablas con
-   información sensible del negocio: `sales`, `sale_items`, `suppliers`,
-   `receptions`, `pending_orders`, `users`.
+### Datos del cliente en el pedido (opcional)
 
-   Antes de publicar, entra al SQL Editor de Supabase y corre esto para que
-   solo `products` sea legible públicamente, y el resto quede bloqueado por
-   defecto para la anon key:
+Para guardar nombre, celular, dirección y notas junto al pedido, agrega estas columnas
+(SQL Editor de Supabase):
 
-   ```sql
-   -- Permite leer productos públicamente (lo único que necesita la tienda)
-   alter table public.products enable row level security;
-   create policy "Lectura publica de productos"
-     on public.products for select
-     using (true);
+```sql
+alter table public.pending_orders
+  add column if not exists customer_name    text,
+  add column if not exists customer_phone   text,
+  add column if not exists customer_address text,
+  add column if not exists notes            text;
+```
 
-   -- Bloquea el resto para la anon key (no se crean políticas públicas)
-   alter table public.sales enable row level security;
-   alter table public.sale_items enable row level security;
-   alter table public.suppliers enable row level security;
-   alter table public.receptions enable row level security;
-   alter table public.pending_orders enable row level security;
-   alter table public.users enable row level security;
-   ```
+Si no las agregas, el pedido se guarda igual sin esos datos (el cliente los envía en el mensaje
+de WhatsApp). Si prefieres no intentarlo, pon `GUARDAR_DATOS_CLIENTE_EN_PEDIDO = false`.
+Recuerda que tu POS debe leer esas columnas si quieres verlas ahí.
 
-   Si ya usas RLS para tu app de inventario (probablemente con sesión
-   autenticada, no la anon key), revisa que esas políticas no le den acceso de
-   más a un visitante anónimo.
+## Seguridad: RLS (para cuando termines el desarrollo)
 
-4. **Si el catálogo aparece vacío**
-   Revisa la consola del navegador (F12 → Console). Lo más común es:
-   - RLS bloqueando la tabla `products` → aplica el SQL del punto 3.
-   - `.env.local` con la URL o la key mal copiadas.
-   - Después de cualquier cambio en `.env.local` hay que reiniciar `npm run dev`.
+Por ahora estás en desarrollo sin RLS y todo funciona con la anon key. **Antes de publicar**
+conviene activarlo, porque la anon key viaja en el navegador y cualquiera puede usarla.
+
+Cuando lo actives, haz esto en este orden:
+
+1. En Vercel (y `.env.local`), agrega `SUPABASE_SERVICE_ROLE_KEY` (**sin** `NEXT_PUBLIC_`). Las
+   rutas `/api` la usan automáticamente en lugar de la anon key, así los pedidos siguen
+   funcionando aunque la tabla quede cerrada al público.
+2. En el SQL Editor:
+
+```sql
+-- Lectura pública solo de lo que muestra la tienda
+alter table public.products enable row level security;
+create policy "Lectura publica de productos" on public.products for select using (true);
+
+alter table public.anuncios enable row level security;
+create policy "Lectura publica de anuncios" on public.anuncios for select using (activo = true);
+
+-- Todo lo demás queda cerrado para la anon key (sin políticas públicas)
+alter table public.pending_orders enable row level security;
+alter table public.sales enable row level security;
+alter table public.sale_items enable row level security;
+alter table public.suppliers enable row level security;
+alter table public.receptions enable row level security;
+alter table public.users enable row level security;
+```
+
+3. Revisa que tu app de inventario/POS siga entrando (si usa la anon key sin sesión, deberá
+   usar sesión autenticada o su propia service key).
+
+Mientras no actives RLS: `/api/pedidos` incluye validación en el servidor, un campo trampa
+anti-spam y un límite de 6 pedidos por IP cada 10 minutos (parcial en Vercel, porque la memoria
+no se comparte entre instancias).
+
+## SEO
+
+Define `NEXT_PUBLIC_SITE_URL` en producción (ej. `https://tu-dominio.com`). Con eso se generan
+enlaces canónicos, `sitemap.xml`, `robots.txt`, la imagen al compartir el enlace y los datos
+estructurados de cada producto (precio y disponibilidad para Google).
+
+Las URLs de producto ahora terminan en el id (`/producto/jabon-liquido-12`). Los enlaces
+antiguos siguen funcionando y redirigen al nuevo.
+
+## Si el catálogo aparece vacío
+
+Revisa la consola del servidor (la terminal de `npm run dev`) y del navegador (F12):
+- `.env.local` con la URL o la key mal copiadas (y reiniciar el servidor).
+- RLS activado sin política de lectura para `products`.
+
+## Imágenes de productos
+
+Las imágenes de dominios no autorizados en `next.config.mjs` se muestran sin optimizar en vez
+de romper la página. Si usas un dominio nuevo con frecuencia, agrégalo en `next.config.mjs` y en
+`src/lib/imagenes.ts` para que también se optimice.
 
 ## Publicar en Vercel
 
-```bash
-npm install -g vercel   # si no lo tienes
-vercel
-```
+Conecta el repositorio desde vercel.com y define las variables de `.env.example` en
+*Settings → Environment Variables*. Cada push a la rama principal publica una versión nueva.
 
-O conectar el repositorio directamente desde vercel.com — con cada push a la rama
-principal se publica una nueva versión.
-
-## Próximos pasos (fases futuras del proyecto)
-
-- Optimización de rendimiento y SEO (fase 6)
-- Conexión real a Supabase para catálogo y pedidos (parte de la fase 8)
-- Pagos en línea, cuentas de usuario y panel de administración (fase 8, a futuro)
+> Recomendación: sube Next.js a la última 14.2.x (`npm install next@14`) para recibir los
+> parches de seguridad; la versión fijada en este proyecto (14.2.5) es antigua.
