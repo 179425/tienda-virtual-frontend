@@ -32,7 +32,7 @@ export function ProductCard({
             </span>
           ) : (
             producto.stock <= 5 && (
-              <span className="absolute left-3 top-3 rounded-full bg-insigniaOfertaFondo px-3 py-1 text-xs font-medium text-blanco">
+              <span className="absolute left-3 top-3 rounded-full bg-insigniaOfertaFondo px-3 py-1 text-xs font-semibold text-insigniaOfertaTexto">
                 Últimas unidades
               </span>
             )

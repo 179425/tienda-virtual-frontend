@@ -17,19 +17,19 @@ export default function ImagenCompartir() {
           alignItems: "center",
           justifyContent: "center",
           background: "#d960d1",
-          color: "#241A14",
+          color: "#2A1230",
         }}
       >
         <div style={{ fontSize: 150, fontWeight: 700, display: "flex" }}>SeArys</div>
-        <div style={{ fontSize: 46, marginTop: 12, color: "#241A14", display: "flex" }}>
+        <div style={{ fontSize: 46, marginTop: 12, color: "#2A1230", display: "flex" }}>
           Aseo, mercado y mascotas
         </div>
         <div
           style={{
             marginTop: 44,
             fontSize: 32,
-            background: "#57f51f",
-            color: "#241A14",
+            background: "#6EE7A8",
+            color: "#2A1230",
             padding: "14px 36px",
             borderRadius: 999,
             display: "flex",

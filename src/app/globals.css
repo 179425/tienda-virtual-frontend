@@ -19,7 +19,7 @@ html {
 
 body {
   background-color: #FFFFFF;
-  color: #241A14;
+  color: #2A1230;
   text-rendering: optimizeLegibility;
 }
 
@@ -30,8 +30,10 @@ body {
 }
 
 *:focus-visible {
-  outline: 3px solid #F5871F;
+  outline: 3px solid #2A1230;
   outline-offset: 2px;
+  /* Halo blanco: el aro se ve también sobre fondos oscuros (pie de página, resumen). */
+  box-shadow: 0 0 0 6px #fff;
   border-radius: 2px;
 }
 
@@ -47,7 +49,7 @@ body {
 .leaf-vein-divider {
   position: relative;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #CC3624 20%, #F5871F 80%, transparent);
+  background: linear-gradient(90deg, transparent, #d960d1 20%, #6EE7A8 80%, transparent);
 }
 
 .leaf-vein-divider::before {
@@ -57,7 +59,7 @@ body {
   top: -4px;
   width: 10px;
   height: 10px;
-  background: #F5871F;
+  background: #6EE7A8;
   border-radius: 50%;
   transform: translateX(-50%);
 }

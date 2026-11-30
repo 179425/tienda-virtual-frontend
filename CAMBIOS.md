@@ -1,3 +1,21 @@
+# Tercera ronda: paleta de color
+
+Se mantiene el fucsia `#d960d1` y el resto se armó alrededor de él (todo se cambia desde `tailwind.config.ts`):
+
+| Papel | Color | Uso |
+|---|---|---|
+| Fucsia (principal, sin cambios) | `#d960d1` | Encabezado, hero, botón primario |
+| Ciruela | `#2A1230` | Texto, pie de página, resumen del carrito (antes café) |
+| Magenta profundo | `#8F1F89` | Títulos, precios, enlaces (antes rojo) |
+| Menta | `#6EE7A8` | Botón de WhatsApp, contador del carrito (antes verde neón) |
+| Mantequilla | `#FFD966` | Insignia "Últimas unidades" |
+| Rosa suave | `#FCEBFA` | Fondos suaves (antes crema) |
+| Rojo | `#C0262D` | Solo errores y "agotado" |
+
+Todos los pares de texto y fondo cumplen contraste AA (el más bajo es 5,3:1). El aro de foco ahora lleva halo blanco para verse también sobre fondos oscuros.
+
+---
+
 # Segunda ronda: diseño, velocidad, SEO y Next 15
 
 **Next 15**

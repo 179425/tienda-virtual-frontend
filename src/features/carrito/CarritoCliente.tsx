@@ -451,7 +451,7 @@ export function CarritoCliente() {
           </p>
         )}
         {totales.faltaParaMinimo > 0 && (
-          <p className="mt-3 font-body text-xs text-[#FF9C8F]">
+          <p className="mt-3 font-body text-xs text-[#FFB3B8]">
             El pedido mínimo es de {formatearPrecio(PEDIDO_MINIMO)}. Agrega{" "}
             {formatearPrecio(totales.faltaParaMinimo)} más para continuar.
           </p>
@@ -482,7 +482,7 @@ export function CarritoCliente() {
         </Boton>
 
         {errorGeneral && (
-          <p role="alert" className="mt-3 font-body text-xs text-[#FF9C8F]">
+          <p role="alert" className="mt-3 font-body text-xs text-[#FFB3B8]">
             {errorGeneral}
           </p>
         )}
