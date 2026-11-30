@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Producto } from "@/lib/supabase/types";
-import { formatearPrecio } from "@/lib/formato";
+import { formatearPrecio, slugify } from "@/lib/formato";
 import { useCarritoStore } from "@/features/carrito/store";
 import { Boton } from "@/components/ui/Boton";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
@@ -80,20 +80,22 @@ export function ProductDetail({ producto }: { producto: Producto }) {
 
       {/* Información del producto: debajo de la imagen en móvil, al lado en escritorio */}
       <div className="mx-auto max-w-3xl px-5 py-8 md:mx-0 md:max-w-none md:px-0 md:py-0 md:flex md:flex-col md:justify-center">
-        <Link
-          href="/"
-          className="hidden font-body text-sm text-textoEtiqueta hover:text-textoSubtitulo md:mb-6 md:inline-block"
-        >
-          ← Volver al catálogo
-        </Link>
-
-        <p className="font-mono text-xs uppercase tracking-wider text-textoEtiqueta">
-          {producto.categoria}
-        </p>
-        <h1 className="mt-2 font-display text-3xl text-textoSubtitulo md:text-4xl">
+        <nav aria-label="Ruta" className="text-sm text-textoEtiqueta">
+          <Link href="/" className="hover:text-textoSubtitulo hover:underline">
+            Inicio
+          </Link>
+          <span aria-hidden="true"> / </span>
+          <Link
+            href={`/categoria/${slugify(producto.categoria)}`}
+            className="hover:text-textoSubtitulo hover:underline"
+          >
+            {producto.categoria}
+          </Link>
+        </nav>
+        <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight text-textoPrincipal md:text-4xl">
           {producto.nombre}
         </h1>
-        <p className="mt-3 font-mono text-2xl text-textoSubtitulo">
+        <p className="mt-3 font-body text-3xl font-bold tabular-nums text-textoSubtitulo">
           {formatearPrecio(producto.precio)}
         </p>
 
@@ -117,7 +119,7 @@ export function ProductDetail({ producto }: { producto: Producto }) {
             >
               −
             </button>
-            <span className="w-8 text-center font-mono text-sm" aria-live="polite">
+            <span className="w-8 text-center font-body tabular-nums text-sm" aria-live="polite">
               {disponible === 0 ? 0 : cantidad}
             </span>
             <button
@@ -138,7 +140,7 @@ export function ProductDetail({ producto }: { producto: Producto }) {
         {agotado ? (
           <p className="mt-3 font-body text-sm text-textoAlerta">Sin stock por ahora.</p>
         ) : (
-          <p className="mt-3 font-body text-sm text-textoPrincipal/50">
+          <p className="mt-3 font-body text-sm text-textoPrincipal/70">
             {producto.stock} {producto.stock === 1 ? "disponible" : "disponibles"}
           </p>
         )}

@@ -21,6 +21,7 @@ src/
   app/
     page.tsx                    → inicio + catálogo
     producto/[slug]/            → página de producto (SEO + datos estructurados)
+    categoria/[slug]/           → listado por categoría (SEO, se genera sola)
     carrito/                    → carrito + datos de entrega
     api/pedidos/                → crea el pedido (valida precios y stock en el servidor)
     api/carrito/sincronizar/    → precios y stock actuales de lo que hay en el carrito
@@ -30,7 +31,8 @@ src/
     producto/     → detalle de producto
     carrito/      → estado global del carrito (Zustand)
     checkout/     → configuración del negocio, validación, totales, WhatsApp
-    anuncios/     → banner de la home
+    inicio/       → hero y categorías de la home
+    anuncios/     → banner de la home (solo aparece si hay anuncios activos)
   components/ui/  → Header, Buscador, Footer, Boton, ImagenProducto
   lib/            → formato, imágenes, URL del sitio, clientes de Supabase
 ```
@@ -130,5 +132,5 @@ de romper la página. Si usas un dominio nuevo con frecuencia, agrégalo en `nex
 Conecta el repositorio desde vercel.com y define las variables de `.env.example` en
 *Settings → Environment Variables*. Cada push a la rama principal publica una versión nueva.
 
-> Recomendación: sube Next.js a la última 14.2.x (`npm install next@14`) para recibir los
-> parches de seguridad; la versión fijada en este proyecto (14.2.5) es antigua.
+> Versión: Next.js 15 + React 19 (Node 18.18 o superior). `npm audit` aún marca avisos menores
+> dentro de las dependencias internas de Next que solo se corrigen en Next 16 (cambio mayor).

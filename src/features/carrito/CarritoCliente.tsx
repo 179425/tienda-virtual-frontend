@@ -179,7 +179,7 @@ export function CarritoCliente() {
     return (
       <div className="mx-auto max-w-xl rounded-2xl bg-fondoSuave p-8 text-center">
         <p className="font-display text-3xl text-textoSubtitulo">¡Pedido registrado!</p>
-        <p className="mt-2 font-mono text-sm text-textoPrincipal/70">
+        <p className="mt-2 font-body tabular-nums text-sm text-textoPrincipal/70">
           Número de pedido: {confirmado.numero}
         </p>
         <p className="mt-4 font-body text-sm text-textoPrincipal/80">
@@ -263,7 +263,7 @@ export function CarritoCliente() {
                     >
                       {producto.nombre}
                     </Link>
-                    <p className="font-mono text-sm text-textoPrincipal/60">
+                    <p className="font-body tabular-nums text-sm text-textoPrincipal/60">
                       {formatearPrecio(producto.precio)}
                     </p>
                   </div>
@@ -286,7 +286,7 @@ export function CarritoCliente() {
                   >
                     −
                   </button>
-                  <span className="w-8 text-center font-mono text-sm">{cantidad}</span>
+                  <span className="w-8 text-center font-body tabular-nums text-sm">{cantidad}</span>
                   <button
                     type="button"
                     aria-label="Aumentar cantidad"
@@ -298,7 +298,7 @@ export function CarritoCliente() {
                   </button>
                 </div>
                 {cantidad >= producto.stock && (
-                  <p className="mt-1 font-mono text-[11px] text-textoPrincipal/40">
+                  <p className="mt-1 font-body tabular-nums text-[11px] text-textoPrincipal/40">
                     Máximo disponible: {producto.stock}
                   </p>
                 )}
@@ -427,19 +427,19 @@ export function CarritoCliente() {
         <div className="mt-4 flex flex-col gap-2 font-body text-sm text-resumenCarritoTextoSecundario">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span className="font-mono">{formatearPrecio(totales.subtotal)}</span>
+            <span className="font-body tabular-nums">{formatearPrecio(totales.subtotal)}</span>
           </div>
           {(COSTO_DOMICILIO > 0 || DOMICILIO_GRATIS_DESDE !== null) && (
             <div className="flex justify-between">
               <span>Domicilio</span>
-              <span className="font-mono">
+              <span className="font-body tabular-nums">
                 {totales.domicilio === 0 ? "Gratis" : formatearPrecio(totales.domicilio)}
               </span>
             </div>
           )}
           <div className="mt-1 flex justify-between border-t border-resumenCarritoTexto/15 pt-3">
             <span>Total</span>
-            <span className="font-mono text-lg text-resumenCarritoTexto">
+            <span className="font-body tabular-nums text-lg text-resumenCarritoTexto">
               {formatearPrecio(totales.total)}
             </span>
           </div>

@@ -16,7 +16,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-encabezadoFondo shadow-sm">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-4 md:flex-nowrap md:gap-6">
-        <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-encabezadoTexto">
+        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight text-encabezadoTexto">
           SeArys
         </Link>
 
@@ -24,7 +24,7 @@ export function Header() {
 
         <nav className="hidden gap-6 font-body text-sm font-medium text-encabezadoTexto md:flex">
           <Link href="/#nosotros" className="hover:underline underline-offset-4 whitespace-nowrap">
-            Domicilios
+            Cómo pedir
           </Link>
         </nav>
 
@@ -35,7 +35,7 @@ export function Header() {
               ? `Ver carrito de compras, ${totalItems} productos`
               : "Ver carrito de compras"
           }
-          className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-encabezadoTexto/30 text-encabezadoTexto hover:bg-white/10 transition-colors"
+          className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-encabezadoTexto/30 text-encabezadoTexto hover:bg-textoPrincipal/10 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path

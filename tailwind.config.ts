@@ -15,7 +15,7 @@ const config: Config = {
 
         // ===== ENCABEZADO (Header, arriba de todo) =====
         encabezadoFondo: "#d960d1", // Fondo de la barra superior
-        encabezadoTexto: "#ffffff", // Logo, menú y el ícono del carrito
+        encabezadoTexto: "#241A14", // Logo, menú y el ícono del carrito (tinta oscura: 5.4:1 sobre el fucsia)
 
         // ===== BUSCADOR (dentro del encabezado) =====
         // Independiente del encabezado: el buscador siempre debe verse
@@ -24,9 +24,9 @@ const config: Config = {
         buscadorTexto: "#241A14", // Texto que se escribe y el ícono de lupa
 
         // ===== BOTÓN PRIMARIO (Agregar al carrito, Ver catálogo) =====
-        botonPrimarioFondo: "#ffc3fd",
+        botonPrimarioFondo: "#d960d1",
         botonPrimarioFondoHover: "#241A14",
-        botonPrimarioTexto: "#ffffff",
+        botonPrimarioTexto: "#241A14",
 
         // ===== BOTÓN SECUNDARIO (Confirmar pedido por WhatsApp) =====
         botonSecundarioFondo: "#57f51f",
@@ -57,7 +57,7 @@ const config: Config = {
 
         // ===== ETIQUETAS PEQUEÑAS =====
         // Categoría, "Precios"/"Variedad"/"Entrega", "Volver al catálogo".
-        textoEtiqueta: "#8C7566",
+        textoEtiqueta: "#6F594B",
 
         // ===== TEXTO PRINCIPAL =====
         // Párrafos y textos normales (descripciones, nombres de producto
@@ -82,9 +82,8 @@ const config: Config = {
         fondoSuave: "#F5E8DA",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "serif"],
-        body: ["var(--font-worksans)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        body: ["var(--font-worksans)", "system-ui", "sans-serif"],
       },
     },
   },

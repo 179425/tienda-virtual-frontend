@@ -5,27 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ProductoLista } from "@/lib/supabase/types";
 import { normalizarTexto } from "@/lib/formato";
 import { ProductGrid } from "./ProductGrid";
+import { Orden, ordenarProductos } from "./orden";
 
 const POR_PAGINA = 24;
-
-type Orden = "nombre" | "precio-asc" | "precio-desc";
 
 const ORDENES: { valor: Orden; etiqueta: string }[] = [
   { valor: "nombre", etiqueta: "Nombre (A–Z)" },
   { valor: "precio-asc", etiqueta: "Precio: menor a mayor" },
   { valor: "precio-desc", etiqueta: "Precio: mayor a menor" },
 ];
-
-// Los productos agotados siempre van al final, sea cual sea el orden elegido.
-function ordenar(lista: ProductoLista[], orden: Orden): ProductoLista[] {
-  return [...lista].sort((a, b) => {
-    const agotados = Number(a.stock <= 0) - Number(b.stock <= 0);
-    if (agotados !== 0) return agotados;
-    if (orden === "precio-asc") return a.precio - b.precio;
-    if (orden === "precio-desc") return b.precio - a.precio;
-    return a.nombre.localeCompare(b.nombre, "es");
-  });
-}
 
 export function CatalogoCliente({
   productos,
@@ -67,7 +55,7 @@ export function CatalogoCliente({
           terminos.every((t) => texto.includes(t))
       )
       .map(({ producto }) => producto);
-    return ordenar(coincidencias, orden);
+    return ordenarProductos(coincidencias, orden);
   }, [indice, busqueda, categoria, orden]);
 
   function cambiarUrl(cambios: Record<string, string | null>) {
@@ -159,7 +147,7 @@ export function CatalogoCliente({
         </div>
       </div>
 
-      <ProductGrid productos={mostrados} />
+      <ProductGrid productos={mostrados} prioridad={4} />
 
       {faltan > 0 && (
         <div className="mt-10 text-center">

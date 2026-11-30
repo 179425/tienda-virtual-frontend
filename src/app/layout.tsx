@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Work_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Work_Sans } from "next/font/google";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -17,20 +17,16 @@ const workSans = Work_Sans({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 const TITULO = `${NOMBRE_TIENDA} — Aseo, mercado y mascotas`;
 const DESCRIPCION =
   "Aseo del hogar, cuidado personal, alimentos, bebidas, mecatos y productos para mascotas. Arma tu carrito y confirma tu pedido por WhatsApp.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO_URL),
-  title: TITULO,
+  title: { default: TITULO, template: `%s — ${NOMBRE_TIENDA}` },
   description: DESCRIPCION,
+  applicationName: NOMBRE_TIENDA,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: NOMBRE_TIENDA,
@@ -47,13 +43,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#d960d1",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <body
-        className={`${fraunces.variable} ${workSans.variable} ${jetbrainsMono.variable} font-body`}
+        className={`${display.variable} ${workSans.variable} font-body antialiased`}
       >
         <a
           href="#contenido"

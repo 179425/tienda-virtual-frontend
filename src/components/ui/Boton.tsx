@@ -4,7 +4,7 @@ type Variante = "primario" | "secundario" | "ghost";
 
 const estilos: Record<Variante, string> = {
   primario:
-    "bg-botonPrimarioFondo text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover transition-colors",
+    "bg-botonPrimarioFondo text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover hover:text-blanco transition-colors",
   secundario:
     "bg-botonSecundarioFondo text-botonSecundarioTexto hover:brightness-95 transition-all",
   ghost:

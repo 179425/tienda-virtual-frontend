@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-fraunces: "Fraunces", serif;
-  --font-worksans: "Work Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -17,9 +12,21 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background-color: #FFFFFF;
   color: #241A14;
+  text-rendering: optimizeLegibility;
+}
+
+/* Secciones bajo el pliegue: el navegador no las pinta hasta que se acercan. */
+.diferir {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 *:focus-visible {

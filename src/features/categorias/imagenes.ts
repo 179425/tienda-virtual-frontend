@@ -23,3 +23,8 @@ const IMAGENES_POR_CATEGORIA: Record<string, string> = {
 export function obtenerImagenCategoria(nombre: string): string {
   return IMAGENES_POR_CATEGORIA[nombre] ?? IMAGEN_RESERVA;
 }
+
+// ¿Esta categoría tiene una foto propia? Si no, la interfaz muestra su inicial.
+export function hayImagenCategoria(nombre: string): boolean {
+  return nombre in IMAGENES_POR_CATEGORIA;
+}

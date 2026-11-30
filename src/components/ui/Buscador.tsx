@@ -7,7 +7,7 @@ type CajaProps = {
   valor: string;
   onCambio: (v: string) => void;
   onEnviar: (e: React.FormEvent) => void;
-  inputRef?: React.RefObject<HTMLInputElement>;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
   deshabilitado?: boolean;
 };
 

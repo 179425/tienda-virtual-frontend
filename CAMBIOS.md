@@ -1,3 +1,30 @@
+# Segunda ronda: diseño, velocidad, SEO y Next 15
+
+**Next 15**
+- Next 15.5 + React 19. `params` ahora es asíncrono en las páginas; tipos de React 19 al día.
+- Se quitó `dangerouslyAllowSVG` (innecesario) y se agregaron cabeceras de seguridad.
+
+**Diseño**
+- Portada nueva: título claro, botón a WhatsApp y cobertura/horario si están configurados. Ya no se muestra el recuadro "Espacio para anuncio" cuando no hay anuncios.
+- Contraste corregido (WCAG AA): texto oscuro sobre el fucsia, botón primario legible, etiquetas más oscuras.
+- Tipografía: Bricolage Grotesque + Work Sans (antes 3 fuentes). Sin etiquetas en mayúsculas ni fuente monoespaciada.
+- Tarjetas de producto cuadradas con botón "+" para agregar al carrito sin entrar al producto.
+- Categorías como accesos rápidos bajo el hero; banner de anuncios sin tapar la imagen, con pausa si el sistema pide menos movimiento.
+
+**Velocidad**
+- El primer bloque de productos llega ya en el HTML (antes el catálogo esperaba a JavaScript).
+- Imágenes prioritarias (LCP), AVIF/WebP y caché de 30 días; el banner usa `next/image`.
+- Una fuente menos; secciones bajo el pliegue con `content-visibility`.
+- Páginas de producto generadas bajo demanda y renovadas cada 60 s.
+
+**SEO**
+- Páginas `/categoria/[slug]` (HTML estático, con título, descripción y canónico propios).
+- Datos estructurados: Store, WebSite con búsqueda, Product con vendedor y estado, BreadcrumbList, ItemList.
+- Migas de pan visibles, enlaces de categorías en el pie, sitemap con categorías y fecha, manifest e ícono.
+- Plantilla de título "… — SeArys" y canónico en la home (los filtros `?buscar=` no duplican contenido).
+
+---
+
 # Qué cambió
 
 **Pedidos y seguridad**

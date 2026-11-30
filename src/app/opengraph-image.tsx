@@ -17,7 +17,7 @@ export default function ImagenCompartir() {
           alignItems: "center",
           justifyContent: "center",
           background: "#d960d1",
-          color: "#ffffff",
+          color: "#241A14",
         }}
       >
         <div style={{ fontSize: 150, fontWeight: 700, display: "flex" }}>SeArys</div>

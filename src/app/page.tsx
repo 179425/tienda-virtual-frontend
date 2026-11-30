@@ -1,12 +1,20 @@
 import { Suspense } from "react";
 import { getProductosLista, getCategorias } from "@/features/catalogo/data";
 import { CatalogoCliente } from "@/features/catalogo/CatalogoCliente";
+import { ProductGrid } from "@/features/catalogo/ProductGrid";
+import { ordenarProductos } from "@/features/catalogo/orden";
 import { getAnuncios } from "@/features/anuncios/data";
 import { AnunciosBanner } from "@/features/anuncios/AnunciosBanner";
+import { Hero } from "@/features/inicio/Hero";
+import { CategoriasRapidas } from "@/features/inicio/CategoriasRapidas";
+import { WHATSAPP_NUMERO } from "@/features/checkout/config";
+import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 
 // El catálogo depende del inventario real en Supabase, así que se revalida
 // cada 60 segundos en vez de quedar fijo desde el build.
 export const revalidate = 60;
+
+const POR_PAGINA = 24;
 
 export default async function Home() {
   // Los productos se consultan una sola vez: las categorías salen del mismo resultado.
@@ -16,36 +24,74 @@ export default async function Home() {
     getAnuncios(),
   ]);
 
+  // Datos estructurados de la tienda y de su buscador (para Google).
+  const datosEstructurados = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      name: NOMBRE_TIENDA,
+      url: SITIO_URL,
+      telephone: `+${WHATSAPP_NUMERO}`,
+      description: "Aseo del hogar, cuidado personal, alimentos, bebidas, mecatos y productos para mascotas.",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: NOMBRE_TIENDA,
+      url: SITIO_URL,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITIO_URL}/?buscar={termino}`,
+        "query-input": "required name=termino",
+      },
+    },
+  ];
+
   return (
     <div>
-      <AnunciosBanner anuncios={anuncios} categorias={categorias} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, "\\u003c") }}
+      />
+
+      <Hero />
+      <AnunciosBanner anuncios={anuncios} />
+      <CategoriasRapidas categorias={categorias} />
 
       <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10">
-        <Suspense fallback={null}>
+        <h2 className="mb-6 font-display text-3xl font-extrabold tracking-tight text-textoPrincipal">
+          Catálogo
+        </h2>
+        {/* useSearchParams obliga a pintar el catálogo en el navegador. Mientras carga,
+            se envía ya listo en el HTML el primer bloque de productos: Google y el
+            cliente lo ven al instante, sin esperar a JavaScript. */}
+        <Suspense
+          fallback={<ProductGrid productos={ordenarProductos(productos).slice(0, POR_PAGINA)} prioridad={4} />}
+        >
           <CatalogoCliente productos={productos} categorias={categorias} />
         </Suspense>
       </section>
 
-      <section id="nosotros" className="mx-auto max-w-6xl px-5 pb-20">
+      <section id="nosotros" className="diferir mx-auto max-w-6xl px-5 pb-20">
         <div className="rounded-2xl bg-fondoSuave p-8 md:p-12">
-          <h2 className="font-display text-2xl text-textoSubtitulo">¿Por qué comprar en SeArys?</h2>
+          <h2 className="font-display text-2xl font-extrabold text-textoPrincipal">¿Por qué comprar en SeArys?</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-textoEtiqueta">Precios</p>
-              <p className="mt-1 font-body text-sm text-textoPrincipal/70">
-                Precios de barrio, claros y sin sorpresas al momento de pagar.
+              <h3 className="font-display text-lg font-bold text-textoSubtitulo">Precios claros</h3>
+              <p className="mt-1 text-sm leading-relaxed text-textoPrincipal/80">
+                Precios de barrio, sin sorpresas al momento de pagar.
               </p>
             </div>
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-textoEtiqueta">Variedad</p>
-              <p className="mt-1 font-body text-sm text-textoPrincipal/70">
-                Aseo, alimentos, bebidas, mecatos y mascotas en un solo pedido.
+              <h3 className="font-display text-lg font-bold text-textoSubtitulo">Todo en un pedido</h3>
+              <p className="mt-1 text-sm leading-relaxed text-textoPrincipal/80">
+                Aseo, alimentos, bebidas, mecatos y mascotas juntos.
               </p>
             </div>
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-textoEtiqueta">Entrega</p>
-              <p className="mt-1 font-body text-sm text-textoPrincipal/70">
-                Cada pedido se confirma por WhatsApp antes de despachar.
+              <h3 className="font-display text-lg font-bold text-textoSubtitulo">Confirmación por WhatsApp</h3>
+              <p className="mt-1 text-sm leading-relaxed text-textoPrincipal/80">
+                Cada pedido se confirma contigo antes de despachar.
               </p>
             </div>
           </div>
