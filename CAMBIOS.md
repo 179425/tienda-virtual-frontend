@@ -1,3 +1,17 @@
+# Cuarta ronda: envío del pedido al punto de venta
+
+- **Stock apartado:** `web_create_order` (SQL) descuenta del disponible lo prometido por otros pedidos pendientes (24 h). Ya no se vende dos veces la última unidad.
+- **Sin duplicados:** el navegador genera el número de pedido por intento; un reintento devuelve el pedido ya guardado (también tras caerse la red: hay un reintento automático).
+- **Datos del cliente:** el respaldo ya no oculta errores que no son de columnas faltantes (solo `PGRST204` / `42703`).
+- **Precio por línea** en `pending_orders.items`: el POS avisa si cambió.
+- **Mensaje de respaldo por WhatsApp** incluye el número de pedido.
+- **Pruebas:** `npm test` (11 pruebas de `/api/pedidos`).
+- IVA: confirmado en el POS que `sale_price` ya incluye impuestos; no requiere cambios aquí.
+
+Requiere ejecutar `supabase-pedidos-web.sql` (viene en el repo del POS).
+
+---
+
 # Tercera ronda: paleta de color
 
 Se mantiene el fucsia `#d960d1` y el resto se armó alrededor de él (todo se cambia desde `tailwind.config.ts`):

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CambiosCarrito, useCarritoStore } from "./store";
 import { formatearPrecio } from "@/lib/formato";
@@ -11,6 +11,7 @@ import {
   construirMensajePedido,
   lineasDesdeCarrito,
 } from "@/features/checkout/whatsapp";
+import { nuevoNumeroPedido } from "@/features/checkout/numero";
 import { crearPedido, sincronizarProductos } from "@/features/checkout/pedidos";
 import { calcularTotales } from "@/features/checkout/totales";
 import {
@@ -54,6 +55,9 @@ export function CarritoCliente() {
   const [errores, setErrores] = useState<ErroresCliente>({});
   const [trampa, setTrampa] = useState("");
   const [confirmado, setConfirmado] = useState<Confirmado | null>(null);
+  // Número del intento en curso. Se conserva mientras el carrito y los datos no cambien,
+  // así un reintento (por una red caída) es el MISMO pedido y no uno nuevo.
+  const intento = useRef<{ firma: string; numero: string } | null>(null);
 
   const items = useCarritoStore((s) => s.items);
   const datos = useCarritoStore((s) => s.datosCliente);
@@ -116,9 +120,13 @@ export function CarritoCliente() {
     // bloquearían como ventana emergente.
     const ventana = window.open("", "_blank");
 
+    const firma = JSON.stringify([items.map((i) => [i.producto.id, i.cantidad]), limpios, totales.total]);
+    if (intento.current?.firma !== firma) intento.current = { firma, numero: nuevoNumeroPedido() };
+    const numeroIntento = intento.current.numero;
+
     setEnviando(true);
     try {
-      const resultado = await crearPedido(items, limpios, totales.total, trampa);
+      const resultado = await crearPedido(items, limpios, totales.total, numeroIntento, trampa);
 
       if (resultado.ok) {
         const enlace = construirEnlaceWhatsApp(
@@ -135,6 +143,7 @@ export function CarritoCliente() {
         );
         if (ventana) ventana.location.href = enlace;
         setConfirmado({ numero: resultado.numeroPedido, enlace, abierto: Boolean(ventana) });
+        intento.current = null;
         vaciar();
         return;
       }
@@ -145,6 +154,8 @@ export function CarritoCliente() {
         const enlace = construirEnlaceWhatsApp(
           construirMensajePedido(
             {
+              // Con el número, si el pedido sí se guardó la tienda lo reconoce y no lo duplica.
+              numeroPedido: numeroIntento,
               lineas: lineasDesdeCarrito(items),
               subtotal: totales.subtotal,
               domicilio: totales.domicilio,
@@ -184,8 +195,8 @@ export function CarritoCliente() {
         </p>
         <p className="mt-4 font-body text-sm text-textoPrincipal/80">
           {confirmado.abierto
-            ? "Abrimos WhatsApp con el detalle de tu pedido. Envía el mensaje para que lo confirmemos."
-            : "Toca el botón para abrir WhatsApp y enviar el detalle de tu pedido, así lo confirmamos."}
+            ? "Tu pedido quedó por confirmar. Te escribiremos al número que dejaste; si quieres agilizarlo, envía el detalle por WhatsApp."
+            : "Tu pedido quedó por confirmar. Te escribiremos al número que dejaste; si quieres agilizarlo, toca el botón y envía el detalle por WhatsApp."}
         </p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <EnlaceBoton

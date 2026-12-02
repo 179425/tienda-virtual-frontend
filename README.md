@@ -46,12 +46,21 @@ src/
 
 ## Cómo funciona un pedido
 
-1. El navegador envía a `/api/pedidos` solo **qué productos y cuántos**, más los datos de entrega.
-2. El servidor lee precios y stock reales de Supabase, calcula el total, valida los datos y
-   guarda el pedido en `pending_orders`.
+1. El navegador genera un **número de pedido** (una vez por intento) y envía a `/api/pedidos` solo **qué productos y cuántos**,
+   más los datos de entrega.
+2. El servidor lee precios y stock reales de Supabase, calcula el total y valida los datos.
 3. Si cambió un precio o se acabó el stock, no se guarda: se actualiza el carrito y se avisa.
-4. Con el pedido guardado se abre WhatsApp con el detalle (con el mismo total que se registró).
-5. Si el servidor falla, la venta no se bloquea: se ofrece enviar el pedido directo por WhatsApp.
+4. El pedido se guarda con `web_create_order` (SQL en el repo del POS: `supabase-pedidos-web.sql`), que en una sola operación
+   **aparta el stock** (descontando lo que ya prometieron otros pedidos pendientes), **evita duplicados** (mismo número de pedido
+   = mismo pedido) y confirma que el precio siga vigente. Cada línea guarda su precio.
+5. Con el pedido guardado se abre WhatsApp con el detalle (con el mismo total que se registró). El negocio lo ve al instante en la
+   pestaña **Pedidos web** del POS y le escribe al cliente para confirmarlo.
+6. Si la conexión se corta, se reintenta una vez con el mismo número: si el pedido sí se había guardado, se devuelve ese mismo.
+   Si el servidor falla del todo, la venta no se bloquea: se ofrece enviar el pedido directo por WhatsApp (con su número, para que
+   el negocio lo reconozca y no lo duplique).
+
+> Si aún no ejecutaste `supabase-pedidos-web.sql`, la tienda sigue funcionando como antes (guarda directo, sin reservar stock) y
+> lo avisa en el log del servidor.
 
 ### Datos del cliente en el pedido (opcional)
 

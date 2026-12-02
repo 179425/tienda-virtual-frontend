@@ -5,22 +5,14 @@ import { ResultadoPedido } from "./tipos";
 
 // El navegador SOLO manda qué productos y cuántos (más los datos de entrega).
 // Los precios, el stock y el total los decide el servidor (/api/pedidos).
-export async function crearPedido(
-  items: ItemCarrito[],
-  cliente: DatosCliente,
-  totalEsperado: number,
-  trampa = ""
-): Promise<ResultadoPedido> {
+const ESPERA_REINTENTO_MS = 1500;
+
+async function enviar(cuerpo: string): Promise<ResultadoPedido> {
   try {
     const respuesta = await fetch("/api/pedidos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: items.map((i) => ({ id: i.producto.id, cantidad: i.cantidad })),
-        cliente,
-        totalEsperado,
-        website: trampa,
-      }),
+      body: cuerpo,
     });
 
     const datos = (await respuesta.json().catch(() => null)) as ResultadoPedido | null;
@@ -30,6 +22,30 @@ export async function crearPedido(
   } catch {
     return { ok: false, codigo: "RED", error: "No hay conexión con la tienda." };
   }
+}
+
+// `numeroPedido` lo genera el navegador una vez por intento (ver numero.ts). Si la conexión
+// se corta se reintenta UNA vez con el mismo número: el servidor no duplica el pedido.
+export async function crearPedido(
+  items: ItemCarrito[],
+  cliente: DatosCliente,
+  totalEsperado: number,
+  numeroPedido: string,
+  trampa = ""
+): Promise<ResultadoPedido> {
+  const cuerpo = JSON.stringify({
+    numeroPedido,
+    items: items.map((i) => ({ id: i.producto.id, cantidad: i.cantidad })),
+    cliente,
+    totalEsperado,
+    website: trampa,
+  });
+
+  const primero = await enviar(cuerpo);
+  if (primero.ok || primero.codigo !== "RED") return primero;
+
+  await new Promise((r) => setTimeout(r, ESPERA_REINTENTO_MS));
+  return enviar(cuerpo);
 }
 
 // Trae precio y stock actuales de lo que hay en el carrito. Devuelve null si
