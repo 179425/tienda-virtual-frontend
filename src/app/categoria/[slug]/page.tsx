@@ -96,7 +96,7 @@ export default async function CategoriaPage({ params }: Props) {
         <div className="mt-10 text-center">
           <Link
             href={`/?categoria=${encodeURIComponent(categoria)}#catalogo`}
-            className="inline-flex rounded-full border border-bordeSuave px-6 py-3 text-sm font-medium text-botonTercerioTexto hover:bg-fondoSuave"
+            className="inline-flex rounded-sm border border-bordeSuave px-6 py-3 text-sm font-medium text-botonTercerioTexto hover:bg-fondoSuave"
           >
             Ver los {delaCategoria.length} productos
           </Link>

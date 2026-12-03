@@ -33,7 +33,7 @@ export function BotonAgregarRapido({ producto }: { producto: ProductoLista }) {
         className={`flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold shadow-sm transition-colors ${
           estado === "agregado"
             ? "bg-botonSecundarioFondo text-botonSecundarioTexto"
-            : "bg-textoPrincipal text-blanco hover:bg-acentoFucsia hover:text-textoPrincipal"
+            : "bg-botonPrimarioFondo text-botonPrimarioTexto ring-1 ring-inset ring-acentoOro hover:bg-acentoOro hover:text-botonPrimarioTextoHover"
         }`}
       >
         {estado === "agregado" ? (

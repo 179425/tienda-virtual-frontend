@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Work_Sans } from "next/font/google";
+import { Marcellus, Jost } from "next/font/google";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+// Títulos: Marcellus, de trazo clásico y grabado, como rótulo de joyería.
+const display = Marcellus({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
 
-const workSans = Work_Sans({
+// Texto y precios: Jost, geométrica y limpia, muy legible en tamaños pequeños.
+const cuerpo = Jost({
   subsets: ["latin"],
-  variable: "--font-worksans",
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
@@ -51,11 +54,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body
-        className={`${display.variable} ${workSans.variable} font-body antialiased`}
+        className={`${display.variable} ${cuerpo.variable} font-body antialiased`}
       >
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-blanco focus:px-4 focus:py-2 focus:text-textoPrincipal"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-blanco focus:px-4 focus:py-2 focus:text-textoPrincipal"
         >
           Saltar al contenido
         </a>

@@ -10,7 +10,7 @@ export default function NoEncontrado() {
       </p>
       <Link
         href="/"
-        className="mt-8 inline-flex rounded-full bg-botonPrimarioFondo px-6 py-3 font-body text-sm text-botonPrimarioTexto transition-colors hover:bg-botonPrimarioFondoHover hover:text-blanco"
+        className="mt-8 inline-flex rounded-sm bg-botonPrimarioFondo ring-1 ring-inset ring-acentoOro px-6 py-3 font-body text-sm text-botonPrimarioTexto transition-colors hover:bg-botonPrimarioFondoHover hover:text-botonPrimarioTextoHover"
       >
         Volver al catálogo
       </Link>

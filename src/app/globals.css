@@ -19,7 +19,7 @@ html {
 
 body {
   background-color: #FFFFFF;
-  color: #2A1230;
+  color: #1A1A1A;
   text-rendering: optimizeLegibility;
 }
 
@@ -30,38 +30,29 @@ body {
 }
 
 *:focus-visible {
-  outline: 3px solid #2A1230;
+  outline: 3px solid #000;
   outline-offset: 2px;
   /* Halo blanco: el aro se ve también sobre fondos oscuros (pie de página, resumen). */
   box-shadow: 0 0 0 6px #fff;
   border-radius: 2px;
 }
 
-/* Elemento firma: muesca de "etiqueta de precio" en tarjetas de producto,
-   en vez del borde de hoja rasgada — evoca el ticket/rótulo de tienda de barrio */
-.torn-leaf-edge {
-  clip-path: polygon(
-    0% 100%, 0% 4%, 6% 0%, 94% 0%, 100% 4%, 100% 100%
+/* Filete doble dorado: una línea gruesa y otra fina, como el borde de una etiqueta de joyería.
+   Es el elemento firma: separa el encabezado y el pie de página. */
+.filete-doble {
+  height: 6px;
+  background: linear-gradient(
+    to bottom,
+    #D4AF37 0 3px,
+    transparent 3px 5px,
+    #D4AF37 5px 6px
   );
 }
 
-/* Divisor a dos tonos entre secciones (colores propios, fijos, no ligados a tailwind.config.ts) */
-.leaf-vein-divider {
-  position: relative;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #d960d1 20%, #6EE7A8 80%, transparent);
-}
-
-.leaf-vein-divider::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -4px;
-  width: 10px;
-  height: 10px;
-  background: #6EE7A8;
-  border-radius: 50%;
-  transform: translateX(-50%);
+/* La tipografía de títulos (Marcellus) solo tiene un peso: sin esto el navegador
+   inventaría una negrita borrosa donde el código pide font-bold. */
+.font-display {
+  font-synthesis: none;
 }
 
 .line-clamp-2 {

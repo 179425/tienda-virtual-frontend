@@ -1,3 +1,15 @@
+# Sexta ronda: oro y negro
+
+- **Paleta:** negro puro para encabezado, portada, pie y resumen del carrito; blanco para el catálogo; oro como único acento. Dos oros: `#D4AF37` (sobre negro o como relleno con texto negro, 10:1) y `#8A6508` (texto sobre blanco, 5,3:1).
+- **Tipografía:** títulos en Marcellus (clásica, de rótulo grabado) y texto en Jost. Las fuentes se cargan en `src/app/layout.tsx`.
+- **Elemento firma:** el filete doble dorado (`.filete-doble` en `globals.css`) bajo el encabezado y sobre el pie de página.
+- **Formas:** esquinas casi rectas (se cambian en `borderRadius` de `tailwind.config.ts`); los círculos de categorías, carrito y botón "+" se mantienen.
+- **Botones:** primario negro con oro (al pasar el mouse se invierte); el de confirmar por WhatsApp es oro macizo.
+- Íconos, imagen para compartir, color del navegador móvil y la imagen "Sin imagen" actualizados al nuevo estilo.
+- Para volver a la paleta anterior (encabezado blanco y magenta), restaurar `tailwind.config.ts`, `layout.tsx` y los componentes desde la "Quinta ronda".
+
+---
+
 # Quinta ronda: paleta con encabezado blanco
 
 - Encabezado blanco con línea fucsia; logo, precios, subtítulos y botón primario en magenta `#A3239B` (6,4:1 con texto blanco).

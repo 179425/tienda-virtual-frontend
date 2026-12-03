@@ -8,10 +8,10 @@ export async function Footer() {
 
   return (
     <footer className="mt-24 bg-piePaginaFondo text-piePaginaTexto">
-      <div className="leaf-vein-divider" />
+      <div className="filete-doble" aria-hidden="true" />
       <div className="mx-auto max-w-6xl px-5 py-12 grid gap-8 md:grid-cols-4">
         <div>
-          <p className="font-display text-xl text-blanco">SeArys</p>
+          <p className="font-display text-xl text-acentoOro">SeArys</p>
           <p className="mt-2 max-w-xs font-body text-sm text-piePaginaTexto/80">
             Aseo, cuidado personal, alimentos, bebidas, mecatos y productos para mascotas.
           </p>

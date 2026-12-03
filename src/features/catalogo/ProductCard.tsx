@@ -14,7 +14,7 @@ export function ProductCard({
   const agotado = producto.stock <= 0;
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-bordeSuave/25 transition-shadow hover:shadow-md">
+    <article className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-bordeSuave/25 transition-shadow hover:ring-acentoOro hover:shadow-md">
       <Link href={`/producto/${producto.slug}`} className="block">
         <div className="relative aspect-square overflow-hidden bg-fondoSuave">
           <ImagenProducto
@@ -27,12 +27,12 @@ export function ProductCard({
             }`}
           />
           {agotado ? (
-            <span className="absolute left-3 top-3 rounded-full bg-textoPrincipal px-3 py-1 text-xs font-medium text-blanco">
+            <span className="absolute left-3 top-3 rounded-sm bg-botonPrimarioFondo px-3 py-1 text-xs font-medium text-botonPrimarioTexto">
               Agotado
             </span>
           ) : (
             producto.stock <= 5 && (
-              <span className="absolute left-3 top-3 rounded-full bg-insigniaOfertaFondo px-3 py-1 text-xs font-semibold text-insigniaOfertaTexto">
+              <span className="absolute left-3 top-3 rounded-sm bg-insigniaOfertaFondo px-3 py-1 text-xs font-semibold text-insigniaOfertaTexto">
                 Últimas unidades
               </span>
             )
@@ -40,7 +40,7 @@ export function ProductCard({
         </div>
         <div className={`p-4 pb-5 ${agotado ? "opacity-70" : ""}`}>
           <p className="text-xs text-textoEtiqueta">{producto.categoria}</p>
-          <h3 className="mt-1 line-clamp-2 font-display text-lg font-bold leading-snug text-textoPrincipal">
+          <h3 className="mt-1 line-clamp-2 font-display text-lg leading-snug text-textoPrincipal">
             {producto.nombre}
           </h3>
           <p className="mt-3 font-body text-lg font-bold tabular-nums text-textoSubtitulo">

@@ -222,7 +222,7 @@ export function CarritoCliente() {
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex rounded-full bg-botonPrimarioFondo px-6 py-3 font-body text-sm text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover transition-colors"
+          className="mt-6 inline-flex rounded-sm bg-botonPrimarioFondo ring-1 ring-inset ring-acentoOro px-6 py-3 font-body text-sm text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover hover:text-botonPrimarioTextoHover transition-colors"
         >
           Ver catálogo
         </Link>
@@ -279,7 +279,7 @@ export function CarritoCliente() {
                   </button>
                 </div>
 
-                <div className="flex items-center rounded-full border border-bordeSuave/40 w-fit">
+                <div className="flex items-center rounded-sm border border-bordeSuave/40 w-fit">
                   <button
                     type="button"
                     aria-label="Reducir cantidad"

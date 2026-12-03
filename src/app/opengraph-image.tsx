@@ -16,22 +16,23 @@ export default function ImagenCompartir() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#d960d1",
-          color: "#2A1230",
+          background: "#000000",
+          color: "#D4AF37",
         }}
       >
-        <div style={{ fontSize: 150, fontWeight: 700, display: "flex" }}>SeArys</div>
-        <div style={{ fontSize: 46, marginTop: 12, color: "#2A1230", display: "flex" }}>
+        <div style={{ fontSize: 150, display: "flex", letterSpacing: 4 }}>SeArys</div>
+        <div style={{ width: 360, height: 6, marginTop: 8, borderTop: "4px solid #D4AF37", borderBottom: "1px solid #D4AF37", display: "flex" }} />
+        <div style={{ fontSize: 46, marginTop: 24, color: "#F4EFE2", display: "flex" }}>
           Aseo, mercado y mascotas
         </div>
         <div
           style={{
             marginTop: 44,
             fontSize: 32,
-            background: "#6EE7A8",
-            color: "#2A1230",
+            background: "#D4AF37",
+            color: "#000000",
             padding: "14px 36px",
-            borderRadius: 999,
+            borderRadius: 2,
             display: "flex",
           }}
         >

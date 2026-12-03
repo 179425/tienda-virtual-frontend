@@ -8,19 +8,19 @@ export function Hero() {
   if (HORARIO_ATENCION) datos.push({ titulo: "Horario", texto: HORARIO_ATENCION });
 
   return (
-    <section className="rounded-b-[2rem] bg-acentoFucsia">
-      <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:pb-14 md:pt-12">
-        <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-textoPrincipal sm:text-5xl md:text-6xl">
+    <section className="bg-encabezadoFondo text-blanco">
+      <div className="mx-auto max-w-6xl px-5 pb-14 pt-12 md:pb-20 md:pt-20">
+        <h1 className="max-w-3xl font-display text-4xl leading-[1.08] sm:text-5xl md:text-6xl">
           Aseo, mercado y mascotas para tu casa
         </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-textoPrincipal/85 md:text-lg">
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-piePaginaTexto md:text-lg">
           Arma tu pedido aquí y confírmalo por WhatsApp. Sin pagos en línea.
         </p>
 
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <a
             href="#catalogo"
-            className="inline-flex items-center justify-center rounded-full bg-textoPrincipal px-7 py-3.5 text-sm font-semibold text-blanco transition-colors hover:bg-blanco hover:text-textoPrincipal"
+            className="inline-flex items-center justify-center rounded-sm bg-botonSecundarioFondo px-7 py-3.5 text-sm font-medium tracking-wider text-botonSecundarioTexto transition-colors hover:bg-blanco"
           >
             Ver productos
           </a>
@@ -28,18 +28,18 @@ export function Hero() {
             href={ENLACE_WHATSAPP}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-full bg-botonSecundarioFondo px-7 py-3.5 text-sm font-semibold text-botonSecundarioTexto transition-all hover:brightness-95"
+            className="inline-flex items-center justify-center rounded-sm px-7 py-3.5 text-sm font-medium tracking-wider text-acentoOro ring-1 ring-inset ring-acentoOro transition-colors hover:bg-acentoOro hover:text-botonSecundarioTexto"
           >
             Escribir por WhatsApp
           </a>
         </div>
 
         {datos.length > 0 && (
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm text-textoPrincipal">
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-3 border-t border-acentoOro/30 pt-6 text-sm">
             {datos.map((d) => (
               <div key={d.titulo}>
-                <dt className="font-bold">{d.titulo}</dt>
-                <dd className="text-textoPrincipal/80">{d.texto}</dd>
+                <dt className="font-medium text-acentoOro">{d.titulo}</dt>
+                <dd className="text-piePaginaTexto">{d.texto}</dd>
               </div>
             ))}
           </dl>

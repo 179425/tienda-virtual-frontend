@@ -73,9 +73,9 @@ export function CatalogoCliente({
   const faltan = filtrados.length - mostrados.length;
 
   const claseChip = (activo: boolean) =>
-    `shrink-0 rounded-full px-4 py-2 font-body text-sm transition-colors ${
+    `shrink-0 rounded-sm px-4 py-2 font-body text-sm transition-colors ${
       activo
-        ? "bg-botonPrimarioFondoHover text-blanco"
+        ? "bg-botonPrimarioFondo text-botonPrimarioTexto ring-1 ring-inset ring-acentoOro"
         : "bg-white/60 text-textoPrincipal ring-1 ring-bordeSuave/30 hover:bg-fondoSuave"
     }`;
 
@@ -135,7 +135,7 @@ export function CatalogoCliente({
             <select
               value={orden}
               onChange={(e) => cambiarUrl({ orden: e.target.value === "nombre" ? null : e.target.value })}
-              className="rounded-full border border-bordeSuave/40 bg-white/60 px-3 py-2 font-body text-sm text-textoPrincipal"
+              className="rounded-sm border border-bordeSuave/40 bg-white/60 px-3 py-2 font-body text-sm text-textoPrincipal"
             >
               {ORDENES.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -154,7 +154,7 @@ export function CatalogoCliente({
           <button
             type="button"
             onClick={() => setVisibles((v) => v + POR_PAGINA)}
-            className="rounded-full border border-bordeSuave bg-transparent px-6 py-3 font-body text-sm font-medium text-botonTercerioTexto transition-colors hover:bg-fondoSuave"
+            className="rounded-sm border border-bordeSuave bg-transparent px-6 py-3 font-body text-sm font-medium text-botonTercerioTexto transition-colors hover:bg-fondoSuave"
           >
             Mostrar más ({faltan} restantes)
           </button>

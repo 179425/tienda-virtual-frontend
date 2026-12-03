@@ -107,7 +107,7 @@ export function ProductDetail({ producto }: { producto: Producto }) {
 
         <div className="mt-8 flex items-center gap-4">
           <div
-            className={`flex items-center rounded-full border border-bordeSuave/40 ${
+            className={`flex items-center rounded-sm border border-bordeSuave/40 ${
               disponible === 0 ? "opacity-40" : ""
             }`}
           >

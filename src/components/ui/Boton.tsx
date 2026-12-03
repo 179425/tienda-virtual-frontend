@@ -4,7 +4,7 @@ type Variante = "primario" | "secundario" | "ghost";
 
 const estilos: Record<Variante, string> = {
   primario:
-    "bg-botonPrimarioFondo text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover hover:text-blanco transition-colors",
+    "bg-botonPrimarioFondo text-botonPrimarioTexto ring-1 ring-inset ring-acentoOro hover:bg-botonPrimarioFondoHover hover:text-botonPrimarioTextoHover transition-colors",
   secundario:
     "bg-botonSecundarioFondo text-botonSecundarioTexto ring-1 ring-inset ring-[#1FA971]/40 hover:brightness-95 transition-all",
   ghost:
@@ -12,7 +12,7 @@ const estilos: Record<Variante, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-body font-medium text-sm tracking-wide disabled:opacity-40 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2 rounded-sm px-6 py-3 font-body font-medium text-sm tracking-wider disabled:opacity-40 disabled:cursor-not-allowed";
 
 type BotonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variante?: Variante;
