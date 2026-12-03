@@ -8,7 +8,7 @@ export function Hero() {
   if (HORARIO_ATENCION) datos.push({ titulo: "Horario", texto: HORARIO_ATENCION });
 
   return (
-    <section className="rounded-b-[2rem] bg-encabezadoFondo">
+    <section className="rounded-b-[2rem] bg-acentoFucsia">
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:pb-14 md:pt-12">
         <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-textoPrincipal sm:text-5xl md:text-6xl">
           Aseo, mercado y mascotas para tu casa

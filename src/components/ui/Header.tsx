@@ -14,9 +14,9 @@ export function Header() {
   useEffect(() => setMontado(true), []);
 
   return (
-    <header className="sticky top-0 z-40 bg-encabezadoFondo shadow-sm">
+    <header className="sticky top-0 z-40 border-b-[3px] border-encabezadoBorde bg-encabezadoFondo shadow-sm">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-4 md:flex-nowrap md:gap-6">
-        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight text-encabezadoTexto">
+        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight text-encabezadoLogo">
           SeArys
         </Link>
 

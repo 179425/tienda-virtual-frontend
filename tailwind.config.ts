@@ -14,26 +14,32 @@ const config: Config = {
         blanco: "#ffffff",
 
         // ===== ENCABEZADO (Header, arriba de todo) =====
-        encabezadoFondo: "#d960d1", // Fondo de la barra superior
-        encabezadoTexto: "#2A1230", // Logo, menú y el ícono del carrito (tinta oscura: 5.4:1 sobre el fucsia)
+        encabezadoFondo: "#ffffff", // Fondo de la barra superior (blanco: las fotos de producto destacan)
+        encabezadoTexto: "#2A1230", // Menú y el ícono del carrito
+        encabezadoLogo: "#A3239B", // Logo "SeArys" (magenta, 6.4:1 sobre blanco)
+        encabezadoBorde: "#d960d1", // Línea fucsia bajo la barra superior
+
+        // ===== ACENTO FUCSIA (solo decorativo, texto oscuro encima) =====
+        // Hero de la portada, iniciales de categorías y hover del botón "+" rápido.
+        acentoFucsia: "#d960d1",
 
         // ===== BUSCADOR (dentro del encabezado) =====
         // Independiente del encabezado: el buscador siempre debe verse
         // blanco/claro, sin importar qué color tenga el resto del header.
-        buscadorFondo: "#ffffff", // Fondo de la caja de búsqueda
+        buscadorFondo: "#FBF3FA", // Fondo de la caja de búsqueda
         buscadorTexto: "#2A1230", // Texto que se escribe y el ícono de lupa
 
         // ===== BOTÓN PRIMARIO (Agregar al carrito, Ver catálogo) =====
-        botonPrimarioFondo: "#d960d1",
+        botonPrimarioFondo: "#A3239B", // magenta: 6.4:1 con texto blanco
         botonPrimarioFondoHover: "#2A1230",
-        botonPrimarioTexto: "#2A1230",
+        botonPrimarioTexto: "#ffffff",
 
         // ===== BOTÓN SECUNDARIO (Confirmar pedido por WhatsApp) =====
         botonSecundarioFondo: "#6EE7A8",
         botonSecundarioTexto: "#2A1230",
 
         // ===== BOTÓN TERCIARIO (contorno, ej. dentro del carrito) =====
-        botonTercerioTexto: "#8F1F89",
+        botonTercerioTexto: "#A3239B",
 
         // ===== BURBUJA CONTADOR DEL CARRITO (sobre el ícono del header) =====
         notificacionFondo: "#6EE7A8",
@@ -53,7 +59,7 @@ const config: Config = {
         // ===== SUBTÍTULOS =====
         // H1/H2 de cada página (Tu carrito, Sigue explorando, ¿Por qué
         // comprar en SeArys?) y el nombre + precio del producto/tarjetas.
-        textoSubtitulo: "#8F1F89",
+        textoSubtitulo: "#A3239B",
 
         // ===== ETIQUETAS PEQUEÑAS =====
         // Categoría, "Precios"/"Variedad"/"Entrega", "Volver al catálogo".
@@ -76,11 +82,11 @@ const config: Config = {
 
         // ===== BORDES SUTILES =====
         // Separadores y contornos suaves en tarjetas y botones.
-        bordeSuave: "#B58AB0",
+        bordeSuave: "#8A5F86",
 
         // ===== FONDOS NEUTROS =====
         // Placeholders de imagen, banner de anuncios, tarjetas claras.
-        fondoSuave: "#FCEBFA",
+        fondoSuave: "#FBF3FA",
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],

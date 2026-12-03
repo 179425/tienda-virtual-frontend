@@ -1,3 +1,13 @@
+# Quinta ronda: paleta con encabezado blanco
+
+- Encabezado blanco con línea fucsia; logo, precios, subtítulos y botón primario en magenta `#A3239B` (6,4:1 con texto blanco).
+- El fucsia `#d960d1` queda como acento (`acentoFucsia`): hero, iniciales de categorías y hover del botón "+".
+- Botón de WhatsApp (menta) con contorno fino; bordes de campos más oscuros; fondos suaves menos rosados (`#FBF3FA`).
+- Textos con opacidad baja (`/40`, `/50`, `/60`) subidos para cumplir contraste AA.
+- Para volver a la paleta anterior: restaurar los valores de `tailwind.config.ts` (la anterior está en la "Tercera ronda").
+
+---
+
 # Cuarta ronda: envío del pedido al punto de venta
 
 - **Stock apartado:** `web_create_order` (SQL) descuenta del disponible lo prometido por otros pedidos pendientes (24 h). Ya no se vende dos veces la última unidad.

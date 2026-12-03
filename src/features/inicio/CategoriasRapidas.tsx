@@ -4,7 +4,7 @@ import { hayImagenCategoria, obtenerImagenCategoria } from "@/features/categoria
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
 
 // Colores de las iniciales (categorías sin foto propia).
-const FONDOS = ["bg-encabezadoFondo", "bg-botonSecundarioFondo", "bg-fondoSuave", "bg-botonPrimarioFondo"];
+const FONDOS = ["bg-acentoFucsia", "bg-botonSecundarioFondo", "bg-fondoSuave", "bg-insigniaOfertaFondo"];
 
 export function CategoriasRapidas({ categorias }: { categorias: string[] }) {
   if (categorias.length === 0) return null;

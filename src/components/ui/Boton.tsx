@@ -6,7 +6,7 @@ const estilos: Record<Variante, string> = {
   primario:
     "bg-botonPrimarioFondo text-botonPrimarioTexto hover:bg-botonPrimarioFondoHover hover:text-blanco transition-colors",
   secundario:
-    "bg-botonSecundarioFondo text-botonSecundarioTexto hover:brightness-95 transition-all",
+    "bg-botonSecundarioFondo text-botonSecundarioTexto ring-1 ring-inset ring-[#1FA971]/40 hover:brightness-95 transition-all",
   ghost:
     "bg-transparent text-botonTercerioTexto border border-bordeSuave hover:bg-fondoSuave transition-colors",
 };

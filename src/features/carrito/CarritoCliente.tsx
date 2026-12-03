@@ -217,7 +217,7 @@ export function CarritoCliente() {
           </div>
         )}
         <p className="font-display text-2xl text-textoAlerta">Tu carrito está vacío</p>
-        <p className="mt-2 font-body text-sm text-textoPrincipal/60">
+        <p className="mt-2 font-body text-sm text-textoPrincipal/70">
           Explora el catálogo y agrega lo que necesitas.
         </p>
         <Link
@@ -265,7 +265,7 @@ export function CarritoCliente() {
                     >
                       {producto.nombre}
                     </Link>
-                    <p className="font-body tabular-nums text-sm text-textoPrincipal/60">
+                    <p className="font-body tabular-nums text-sm text-textoPrincipal/70">
                       {formatearPrecio(producto.precio)}
                     </p>
                   </div>
@@ -300,7 +300,7 @@ export function CarritoCliente() {
                   </button>
                 </div>
                 {cantidad >= producto.stock && (
-                  <p className="mt-1 font-body tabular-nums text-[11px] text-textoPrincipal/40">
+                  <p className="mt-1 font-body tabular-nums text-[11px] text-textoPrincipal/70">
                     Máximo disponible: {producto.stock}
                   </p>
                 )}

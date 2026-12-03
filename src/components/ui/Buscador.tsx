@@ -23,7 +23,7 @@ function CajaBusqueda({ valor, onCambio, onEnviar, inputRef, deshabilitado }: Ca
           disabled={deshabilitado}
           placeholder="Buscar productos, marcas y más..."
           aria-label="Buscar productos"
-          className="w-full rounded-full border-none bg-buscadorFondo px-5 py-2.5 pr-12 font-body text-sm text-buscadorTexto placeholder:text-buscadorTexto/40 focus:outline-none focus:ring-2 focus:ring-buscadorTexto/20"
+          className="w-full rounded-full border border-bordeSuave/30 bg-buscadorFondo px-5 py-2.5 pr-12 font-body text-sm text-buscadorTexto placeholder:text-buscadorTexto/60 focus:outline-none focus:ring-2 focus:ring-buscadorTexto/20"
         />
         <button
           type="submit"

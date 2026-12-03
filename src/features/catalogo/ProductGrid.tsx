@@ -13,7 +13,7 @@ export function ProductGrid({
     return (
       <div className="rounded-2xl border border-dashed border-bordeSuave/40 py-16 text-center">
         <p className="font-display text-xl text-textoPrincipal">No encontramos nada por acá</p>
-        <p className="mt-2 font-body text-sm text-textoPrincipal/60">
+        <p className="mt-2 font-body text-sm text-textoPrincipal/70">
           Prueba con otra palabra o revisa el catálogo completo.
         </p>
       </div>
