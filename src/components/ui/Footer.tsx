@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HORARIO_ATENCION, WHATSAPP_NUMERO, ZONA_COBERTURA } from "@/features/checkout/config";
 import { getCategorias } from "@/features/catalogo/data";
-import { slugify } from "@/lib/formato";
+import { urlCategoria } from "@/lib/formato";
 
 export async function Footer() {
   const categorias = await getCategorias();
@@ -22,7 +22,7 @@ export async function Footer() {
             <ul className="space-y-1">
               {categorias.slice(0, 8).map((c) => (
                 <li key={c}>
-                  <Link href={`/categoria/${slugify(c)}`} className="hover:text-blanco hover:underline">
+                  <Link href={urlCategoria(c)} className="hover:text-blanco hover:underline">
                     {c}
                   </Link>
                 </li>

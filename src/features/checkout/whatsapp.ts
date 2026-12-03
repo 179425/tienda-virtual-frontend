@@ -4,7 +4,7 @@ import { WHATSAPP_NUMERO } from "./config";
 import { DatosCliente } from "./validacion";
 import { LineaPedido } from "./tipos";
 
-export type DatosMensaje = {
+type DatosMensaje = {
   numeroPedido?: string;
   lineas: LineaPedido[];
   subtotal: number;

@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { getCategorias, getProductosLista } from "@/features/catalogo/data";
 import { ProductGrid } from "@/features/catalogo/ProductGrid";
 import { ordenarProductos } from "@/features/catalogo/orden";
-import { slugify } from "@/lib/formato";
+import { slugify, urlCategoria } from "@/lib/formato";
+import { migasJsonLd } from "@/lib/seo";
+import { DatosEstructurados } from "@/components/ui/DatosEstructurados";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 
 export const revalidate = 60;
@@ -56,13 +58,7 @@ export default async function CategoriaPage({ params }: Props) {
   const datosEstructurados = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: SITIO_URL },
-          { "@type": "ListItem", position: 2, name: categoria, item: `${SITIO_URL}/categoria/${slug}` },
-        ],
-      },
+      migasJsonLd([{ nombre: "Inicio", ruta: "" }, { nombre: categoria, ruta: urlCategoria(categoria) }]),
       {
         "@type": "ItemList",
         itemListElement: mostrados.map((p, i) => ({
@@ -77,10 +73,7 @@ export default async function CategoriaPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, "\\u003c") }}
-      />
+      <DatosEstructurados datos={datosEstructurados} />
 
       <nav aria-label="Ruta" className="text-sm text-textoEtiqueta">
         <Link href="/" className="hover:text-textoSubtitulo hover:underline">

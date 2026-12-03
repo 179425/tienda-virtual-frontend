@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CambiosCarrito, useCarritoStore } from "./store";
+import { FormularioEntrega } from "./FormularioEntrega";
+import { ResumenPedido } from "./ResumenPedido";
 import { formatearPrecio } from "@/lib/formato";
-import { Boton, EnlaceBoton } from "@/components/ui/Boton";
+import { EnlaceBoton } from "@/components/ui/Boton";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
 import {
   construirEnlaceWhatsApp,
@@ -20,13 +22,7 @@ import {
   limpiarDatosCliente,
   validarDatosCliente,
 } from "@/features/checkout/validacion";
-import {
-  COSTO_DOMICILIO,
-  DOMICILIO_GRATIS_DESDE,
-  HORARIO_ATENCION,
-  PEDIDO_MINIMO,
-  ZONA_COBERTURA,
-} from "@/features/checkout/config";
+import { PEDIDO_MINIMO } from "@/features/checkout/config";
 
 function describirCambios(c: CambiosCarrito): string[] {
   const avisos: string[] = [];
@@ -38,11 +34,6 @@ function describirCambios(c: CambiosCarrito): string[] {
     avisos.push(`Cambió el precio de: ${c.precio.join(", ")}. Revisa el total antes de confirmar.`);
   return avisos;
 }
-
-const claseInput = (hayError: boolean) =>
-  `w-full rounded-xl border bg-white/80 px-4 py-2.5 font-body text-sm text-textoPrincipal placeholder:text-textoPrincipal/40 ${
-    hayError ? "border-textoAlerta" : "border-bordeSuave/40"
-  }`;
 
 type Confirmado = { numero: string; enlace: string; abierto: boolean };
 
@@ -318,197 +309,22 @@ export function CarritoCliente() {
           ))}
         </ul>
 
-        <form id="form-pedido" onSubmit={manejarConfirmarPedido} noValidate className="rounded-2xl bg-white/60 p-5 ring-1 ring-bordeSuave/20">
-          <p className="font-display text-xl text-textoSubtitulo">Datos de entrega</p>
-          <p className="mt-1 font-body text-xs text-textoPrincipal/60">
-            Los guardamos en este dispositivo para que no tengas que escribirlos otra vez.
-          </p>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="campo-nombre" className="mb-1 block font-body text-sm text-textoPrincipal">
-                Nombre
-              </label>
-              <input
-                id="campo-nombre"
-                type="text"
-                autoComplete="name"
-                maxLength={80}
-                value={datos.nombre}
-                onChange={(e) => cambiarCampo("nombre", e.target.value)}
-                aria-invalid={Boolean(errores.nombre)}
-                aria-describedby={errores.nombre ? "error-nombre" : undefined}
-                placeholder="Tu nombre"
-                className={claseInput(Boolean(errores.nombre))}
-              />
-              {errores.nombre && (
-                <p id="error-nombre" className="mt-1 font-body text-xs text-textoAlerta">
-                  {errores.nombre}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="campo-telefono" className="mb-1 block font-body text-sm text-textoPrincipal">
-                Celular
-              </label>
-              <input
-                id="campo-telefono"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel"
-                maxLength={16}
-                value={datos.telefono}
-                onChange={(e) => cambiarCampo("telefono", e.target.value)}
-                aria-invalid={Boolean(errores.telefono)}
-                aria-describedby={errores.telefono ? "error-telefono" : undefined}
-                placeholder="3001234567"
-                className={claseInput(Boolean(errores.telefono))}
-              />
-              {errores.telefono && (
-                <p id="error-telefono" className="mt-1 font-body text-xs text-textoAlerta">
-                  {errores.telefono}
-                </p>
-              )}
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="campo-direccion" className="mb-1 block font-body text-sm text-textoPrincipal">
-                Dirección
-              </label>
-              <input
-                id="campo-direccion"
-                type="text"
-                autoComplete="street-address"
-                maxLength={160}
-                value={datos.direccion}
-                onChange={(e) => cambiarCampo("direccion", e.target.value)}
-                aria-invalid={Boolean(errores.direccion)}
-                aria-describedby={errores.direccion ? "error-direccion" : undefined}
-                placeholder="Calle, número, barrio y referencias"
-                className={claseInput(Boolean(errores.direccion))}
-              />
-              {errores.direccion && (
-                <p id="error-direccion" className="mt-1 font-body text-xs text-textoAlerta">
-                  {errores.direccion}
-                </p>
-              )}
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="campo-notas" className="mb-1 block font-body text-sm text-textoPrincipal">
-                Notas <span className="text-textoPrincipal/50">(opcional)</span>
-              </label>
-              <textarea
-                id="campo-notas"
-                rows={2}
-                maxLength={300}
-                value={datos.notas}
-                onChange={(e) => cambiarCampo("notas", e.target.value)}
-                aria-invalid={Boolean(errores.notas)}
-                placeholder="Ej: timbre dañado, llamar al llegar"
-                className={claseInput(Boolean(errores.notas))}
-              />
-              {errores.notas && (
-                <p className="mt-1 font-body text-xs text-textoAlerta">{errores.notas}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Campo trampa anti-spam: las personas no lo ven, los bots sí lo llenan. */}
-          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-            <label>
-              No llenar este campo
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                value={trampa}
-                onChange={(e) => setTrampa(e.target.value)}
-              />
-            </label>
-          </div>
-        </form>
+        <FormularioEntrega
+          datos={datos}
+          errores={errores}
+          trampa={trampa}
+          onCambiar={cambiarCampo}
+          onTrampa={setTrampa}
+          onEnviar={manejarConfirmarPedido}
+        />
       </div>
 
-      <aside className="h-fit rounded-2xl bg-resumenCarritoFondo p-6 text-resumenCarritoTexto lg:sticky lg:top-28">
-        <p className="font-display text-xl">Resumen</p>
-
-        <div className="mt-4 flex flex-col gap-2 font-body text-sm text-resumenCarritoTextoSecundario">
-          <div className="flex justify-between">
-            <span>Subtotal</span>
-            <span className="font-body tabular-nums">{formatearPrecio(totales.subtotal)}</span>
-          </div>
-          {(COSTO_DOMICILIO > 0 || DOMICILIO_GRATIS_DESDE !== null) && (
-            <div className="flex justify-between">
-              <span>Domicilio</span>
-              <span className="font-body tabular-nums">
-                {totales.domicilio === 0 ? "Gratis" : formatearPrecio(totales.domicilio)}
-              </span>
-            </div>
-          )}
-          <div className="mt-1 flex justify-between border-t border-resumenCarritoTexto/15 pt-3">
-            <span>Total</span>
-            <span className="font-body tabular-nums text-lg text-resumenCarritoTexto">
-              {formatearPrecio(totales.total)}
-            </span>
-          </div>
-        </div>
-
-        {totales.faltaParaDomicilioGratis !== null && (
-          <p className="mt-3 font-body text-xs text-resumenCarritoTextoSecundario">
-            Te faltan {formatearPrecio(totales.faltaParaDomicilioGratis)} para el domicilio gratis.
-          </p>
-        )}
-        {totales.faltaParaMinimo > 0 && (
-          <p className="mt-3 font-body text-xs text-[#FFB3B8]">
-            El pedido mínimo es de {formatearPrecio(PEDIDO_MINIMO)}. Agrega{" "}
-            {formatearPrecio(totales.faltaParaMinimo)} más para continuar.
-          </p>
-        )}
-
-        <p className="mt-3 font-body text-xs text-resumenCarritoTextoSecundario/60">
-          El pago se coordina directamente por WhatsApp.
-        </p>
-        {ZONA_COBERTURA && (
-          <p className="mt-1 font-body text-xs text-resumenCarritoTextoSecundario/60">
-            Cobertura: {ZONA_COBERTURA}
-          </p>
-        )}
-        {HORARIO_ATENCION && (
-          <p className="mt-1 font-body text-xs text-resumenCarritoTextoSecundario/60">
-            Horario: {HORARIO_ATENCION}
-          </p>
-        )}
-
-        <Boton
-          type="submit"
-          form="form-pedido"
-          disabled={enviando || totales.faltaParaMinimo > 0}
-          variante="secundario"
-          className="mt-6 w-full"
-        >
-          {enviando ? "Enviando..." : "Confirmar pedido por WhatsApp"}
-        </Boton>
-
-        {errorGeneral && (
-          <p role="alert" className="mt-3 font-body text-xs text-[#FFB3B8]">
-            {errorGeneral}
-          </p>
-        )}
-        {enlaceRespaldo && (
-          <EnlaceBoton
-            href={enlaceRespaldo}
-            target="_blank"
-            rel="noopener noreferrer"
-            variante="ghost"
-            className="mt-3 w-full !text-resumenCarritoTexto"
-          >
-            Abrir WhatsApp
-          </EnlaceBoton>
-        )}
-      </aside>
+      <ResumenPedido
+        totales={totales}
+        enviando={enviando}
+        errorGeneral={errorGeneral}
+        enlaceRespaldo={enlaceRespaldo}
+      />
     </div>
   );
 }

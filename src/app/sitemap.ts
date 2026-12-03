@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategorias, getProductos } from "@/features/catalogo/data";
-import { slugify } from "@/lib/formato";
+import { urlCategoria } from "@/lib/formato";
 import { SITIO_URL } from "@/lib/sitio";
 
 export const revalidate = 3600;
@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITIO_URL, lastModified: ahora, changeFrequency: "daily", priority: 1 },
     ...categorias.map((c) => ({
-      url: `${SITIO_URL}/categoria/${slugify(c)}`,
+      url: `${SITIO_URL}${urlCategoria(c)}`,
       lastModified: ahora,
       changeFrequency: "daily" as const,
       priority: 0.8,

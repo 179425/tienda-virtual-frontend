@@ -24,3 +24,8 @@ export function slugify(texto: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+// Ruta de una categoría. Único lugar donde se arma, para que los enlaces no se desincronicen.
+export function urlCategoria(categoria: string): string {
+  return `/categoria/${slugify(categoria)}`;
+}

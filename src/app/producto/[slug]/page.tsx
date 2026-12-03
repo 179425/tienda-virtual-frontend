@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { getProductoPorSlug, getProductosRelacionados } from "@/features/catalogo/data";
 import { ProductDetail } from "@/features/producto/ProductDetail";
 import { ProductGrid } from "@/features/catalogo/ProductGrid";
-import { slugify } from "@/lib/formato";
+import { urlCategoria } from "@/lib/formato";
+import { migasJsonLd } from "@/lib/seo";
+import { DatosEstructurados } from "@/components/ui/DatosEstructurados";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 
 // El inventario cambia desde otra app (gestión de inventario/ventas), así que
@@ -61,7 +63,6 @@ export default async function ProductoPage({ params }: Props) {
   const relacionados = await getProductosRelacionados(producto, 8);
 
   // Datos estructurados: permiten que Google muestre precio y disponibilidad.
-  const urlCategoria = `${SITIO_URL}/categoria/${slugify(producto.categoria)}`;
   const datosEstructurados = {
     "@context": "https://schema.org",
     "@graph": [
@@ -83,25 +84,17 @@ export default async function ProductoPage({ params }: Props) {
           seller: { "@type": "Organization", name: NOMBRE_TIENDA },
         },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: SITIO_URL },
-          { "@type": "ListItem", position: 2, name: producto.categoria, item: urlCategoria },
-          { "@type": "ListItem", position: 3, name: producto.nombre },
-        ],
-      },
+      migasJsonLd([
+        { nombre: "Inicio", ruta: "" },
+        { nombre: producto.categoria, ruta: urlCategoria(producto.categoria) },
+        { nombre: producto.nombre },
+      ]),
     ],
   };
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(datosEstructurados).replace(/</g, "\\u003c"),
-        }}
-      />
+      <DatosEstructurados datos={datosEstructurados} />
 
       <ProductDetail producto={producto} />
 

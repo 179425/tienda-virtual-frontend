@@ -7,13 +7,13 @@ import { ResultadoPedido } from "./tipos";
 // Los precios, el stock y el total los decide el servidor (/api/pedidos).
 const ESPERA_REINTENTO_MS = 1500;
 
+function postJSON(ruta: string, cuerpo: string): Promise<Response> {
+  return fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: cuerpo });
+}
+
 async function enviar(cuerpo: string): Promise<ResultadoPedido> {
   try {
-    const respuesta = await fetch("/api/pedidos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: cuerpo,
-    });
+    const respuesta = await postJSON("/api/pedidos", cuerpo);
 
     const datos = (await respuesta.json().catch(() => null)) as ResultadoPedido | null;
     if (datos && typeof datos.ok === "boolean") return datos;
@@ -52,11 +52,7 @@ export async function crearPedido(
 // no se pudo consultar (en ese caso el carrito se deja como está).
 export async function sincronizarProductos(ids: string[]): Promise<ProductoCarrito[] | null> {
   try {
-    const respuesta = await fetch("/api/carrito/sincronizar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids }),
-    });
+    const respuesta = await postJSON("/api/carrito/sincronizar", JSON.stringify({ ids }));
     if (!respuesta.ok) return null;
     const datos = (await respuesta.json()) as { ok: boolean; productos?: ProductoCarrito[] };
     return datos.ok && datos.productos ? datos.productos : null;

@@ -8,6 +8,7 @@ import { AnunciosBanner } from "@/features/anuncios/AnunciosBanner";
 import { Hero } from "@/features/inicio/Hero";
 import { CategoriasRapidas } from "@/features/inicio/CategoriasRapidas";
 import { WHATSAPP_NUMERO } from "@/features/checkout/config";
+import { DatosEstructurados } from "@/components/ui/DatosEstructurados";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 
 // El catálogo depende del inventario real en Supabase, así que se revalida
@@ -49,10 +50,7 @@ export default async function Home() {
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, "\\u003c") }}
-      />
+      <DatosEstructurados datos={datosEstructurados} />
 
       <Hero />
       <AnunciosBanner anuncios={anuncios} />

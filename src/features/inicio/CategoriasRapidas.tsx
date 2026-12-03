@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { slugify } from "@/lib/formato";
+import { urlCategoria } from "@/lib/formato";
 import { hayImagenCategoria, obtenerImagenCategoria } from "@/features/categorias/imagenes";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
 
@@ -15,7 +15,7 @@ export function CategoriasRapidas({ categorias }: { categorias: string[] }) {
         {categorias.map((c, i) => (
           <li key={c} className="shrink-0">
             <Link
-              href={`/categoria/${slugify(c)}`}
+              href={urlCategoria(c)}
               className="group flex w-20 flex-col items-center gap-2 text-center"
             >
               <span

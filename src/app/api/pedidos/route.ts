@@ -4,6 +4,7 @@ import { obtenerProductosFrescos } from "@/features/catalogo/servidor";
 import { aProductoCarrito } from "@/lib/producto";
 import { Producto, ProductoCarrito } from "@/lib/supabase/types";
 import { formatearPrecio } from "@/lib/formato";
+import { excedeLimite } from "@/lib/limitador";
 import { calcularTotales } from "@/features/checkout/totales";
 import { GUARDAR_DATOS_CLIENTE_EN_PEDIDO, PEDIDO_MINIMO } from "@/features/checkout/config";
 import {
@@ -19,35 +20,6 @@ export const runtime = "nodejs";
 
 const MAX_LINEAS = 60;
 const MAX_CANTIDAD_POR_LINEA = 99;
-
-// ---- Limitador básico de pedidos por IP ----
-// Frena el spam más simple. Vive en la memoria de cada instancia del servidor,
-// así que en Vercel es una ayuda parcial, no una garantía (cuando actives RLS
-// y quieras más protección, el siguiente paso es un limitador con Upstash/Redis
-// o un captcha como Cloudflare Turnstile).
-const VENTANA_MS = 10 * 60 * 1000;
-const MAX_PEDIDOS_POR_VENTANA = 6;
-const intentos = new Map<string, number[]>();
-
-function excedeLimite(ip: string): boolean {
-  const ahora = Date.now();
-  const recientes = (intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA_MS);
-
-  if (recientes.length >= MAX_PEDIDOS_POR_VENTANA) {
-    intentos.set(ip, recientes);
-    return true;
-  }
-
-  recientes.push(ahora);
-  intentos.set(ip, recientes);
-
-  if (intentos.size > 5000) {
-    for (const [clave, marcas] of intentos) {
-      if (marcas.every((t) => ahora - t >= VENTANA_MS)) intentos.delete(clave);
-    }
-  }
-  return false;
-}
 
 function error(
   status: number,
@@ -96,9 +68,11 @@ function esFuncionInexistente(e: { code?: string; message: string }): boolean {
   return e.code === "PGRST202" || e.code === "42883" || /could not find the function/i.test(e.message);
 }
 
+type FilaItem = { product_id: number; quantity: number; name: string; price: number };
+
 type FilaPedido = {
   order_number: string;
-  items: { product_id: number; quantity: number; name: string; price?: number }[];
+  items: (Omit<FilaItem, "price"> & { price?: number })[];
   subtotal: number;
   total: number;
 };
@@ -181,7 +155,7 @@ export async function POST(request: Request) {
   const actuales = productos.map(aProductoCarrito);
 
   const lineas: LineaPedido[] = [];
-  const filasItems: { product_id: number; quantity: number; name: string; price: number }[] = [];
+  const filasItems: FilaItem[] = [];
   const problemas: string[] = [];
   let subtotal = 0;
 
@@ -283,7 +257,7 @@ export async function POST(request: Request) {
 
 type Base = {
   order_number: string;
-  items: { product_id: number; quantity: number; name: string; price: number }[];
+  items: FilaItem[];
   subtotal: number;
   total: number;
   status: string;

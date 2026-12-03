@@ -15,7 +15,7 @@ export const DATOS_CLIENTE_VACIOS: DatosCliente = {
 };
 
 // Deja solo los dígitos y quita el indicativo 57 si lo escribieron.
-export function normalizarTelefono(telefono: string): string {
+function normalizarTelefono(telefono: string): string {
   const digitos = telefono.replace(/\D/g, "");
   return digitos.length === 12 && digitos.startsWith("57") ? digitos.slice(2) : digitos;
 }

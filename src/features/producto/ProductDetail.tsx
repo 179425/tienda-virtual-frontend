@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Producto } from "@/lib/supabase/types";
-import { formatearPrecio, slugify } from "@/lib/formato";
+import { formatearPrecio, urlCategoria } from "@/lib/formato";
 import { useCarritoStore } from "@/features/carrito/store";
 import { Boton } from "@/components/ui/Boton";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
@@ -86,7 +86,7 @@ export function ProductDetail({ producto }: { producto: Producto }) {
           </Link>
           <span aria-hidden="true"> / </span>
           <Link
-            href={`/categoria/${slugify(producto.categoria)}`}
+            href={urlCategoria(producto.categoria)}
             className="hover:text-textoSubtitulo hover:underline"
           >
             {producto.categoria}
