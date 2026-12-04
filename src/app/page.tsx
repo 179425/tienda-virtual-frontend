@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getProductosLista, getCategorias } from "@/features/catalogo/data";
+import { getProductosLista, getCategorias, getProductosConVideo } from "@/features/catalogo/data";
 import { CatalogoCliente } from "@/features/catalogo/CatalogoCliente";
 import { ProductGrid } from "@/features/catalogo/ProductGrid";
 import { ordenarProductos } from "@/features/catalogo/orden";
@@ -19,10 +19,11 @@ const POR_PAGINA = 24;
 
 export default async function Home() {
   // Los productos se consultan una sola vez: las categorías salen del mismo resultado.
-  const [productos, categorias, anuncios] = await Promise.all([
+  const [productos, categorias, anuncios, conVideo] = await Promise.all([
     getProductosLista(),
     getCategorias(),
     getAnuncios(),
+    getProductosConVideo(),
   ]);
 
   // Datos estructurados de la tienda y de su buscador (para Google).
@@ -52,7 +53,7 @@ export default async function Home() {
     <div>
       <DatosEstructurados datos={datosEstructurados} />
 
-      <Hero />
+      <Hero hayVideos={conVideo.length > 0} />
       <AnunciosBanner anuncios={anuncios} />
       <CategoriasRapidas categorias={categorias} />
 

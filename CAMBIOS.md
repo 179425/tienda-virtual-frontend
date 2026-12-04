@@ -1,3 +1,23 @@
+# Octava ronda: panel de administración y feed de videos
+
+- **Panel oculto** `/gestion-searys` con clave (`ADMIN_CLAVE`): productos (foto, video, categoría, descripción, visible), anuncios de la portada.
+- **Subida firmada a Cloudinary** (fotos reducidas antes de subir; videos validados y entregados optimizados).
+- **Feed vertical** `/videos` estilo TikTok: un solo video activo, el siguiente precargado, botón Agregar al carrito.
+- **Productos ocultos** (`web_visible = false`): no se muestran ni se pueden pedir.
+- **SQL nuevo:** `supabase-panel-tienda.sql` (la tienda funciona sin él, con aviso).
+- Botón de WhatsApp: se quitó el contorno verde que quedaba del estilo anterior.
+- Pruebas nuevas: sesión, firma de Cloudinary (con el ejemplo oficial), validaciones, respaldo sin SQL.
+
+---
+
+# Séptima ronda: encabezado dinámico
+
+- El encabezado queda fijo **solo en la portada**, y se encoge un poco al bajar (logo, carrito y espacios). Vuelve a su tamaño al subir cerca del inicio.
+- En categorías, productos y carrito el encabezado se desplaza con la página y no estorba.
+- Se cambia en `src/components/ui/Header.tsx` (`fijo` decide dónde se queda pegado).
+
+---
+
 # Sexta ronda: oro y negro
 
 - **Paleta:** negro puro para encabezado, portada, pie y resumen del carrito; blanco para el catálogo; oro como único acento. Dos oros: `#D4AF37` (sobre negro o como relleno con texto negro, 10:1) y `#8A6508` (texto sobre blanco, 5,3:1).

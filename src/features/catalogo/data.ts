@@ -2,7 +2,8 @@ import { cache } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { Producto, ProductoDB, ProductoLista } from "@/lib/supabase/types";
 import { slugify } from "@/lib/formato";
-import { COLUMNAS_PRODUCTO, mapearProducto } from "./mapeo";
+import { consultarConFallback } from "@/lib/supabase/columnas";
+import { estaVisible, mapearProducto } from "./mapeo";
 
 // "cache" de React: dentro de una misma visita, aunque varias partes de la
 // página pidan los productos, Supabase se consulta UNA sola vez.
@@ -14,17 +15,20 @@ const obtenerFilas = cache(async (): Promise<ProductoDB[]> => {
     return [];
   }
 
-  const { data, error } = await supabase
-    .from("products")
-    .select(COLUMNAS_PRODUCTO)
-    .order("name", { ascending: true });
+  const db = supabase;
+  const { data, error, faltaSql } = await consultarConFallback((columnas) =>
+    db.from("products").select(columnas).order("name", { ascending: true })
+  );
 
   if (error) {
     console.error("Error consultando productos en Supabase:", error.message);
     return [];
   }
+  if (faltaSql) {
+    console.warn("Faltan las columnas video_url / web_visible: ejecuta supabase-panel-tienda.sql");
+  }
 
-  return data as ProductoDB[];
+  return (data as unknown as ProductoDB[]).filter(estaVisible);
 });
 
 export const getProductos = cache(async (): Promise<Producto[]> => {
@@ -36,7 +40,7 @@ export const getProductos = cache(async (): Promise<Producto[]> => {
 export const getProductosLista = cache(async (): Promise<ProductoLista[]> => {
   const productos = await getProductos();
   return productos.map((producto) => {
-    const { descripcion: _descripcion, ...lista } = producto;
+    const { descripcion: _descripcion, video: _video, ...lista } = producto;
     return lista;
   });
 });
@@ -60,14 +64,14 @@ export const getProductoPorSlug = cache(async (slug: string): Promise<Producto |
 
   const coincide = slug.match(/-(\d{1,9})$/);
   if (coincide && supabase) {
-    const { data, error } = await supabase
-      .from("products")
-      .select(COLUMNAS_PRODUCTO)
-      .eq("id", Number(coincide[1]))
-      .maybeSingle();
+    const db = supabase;
+    const { data, error } = await consultarConFallback((columnas) =>
+      db.from("products").select(columnas).eq("id", Number(coincide[1])).maybeSingle()
+    );
 
     if (error) console.error("Error consultando el producto:", error.message);
-    if (data) porId = mapearProducto(data as ProductoDB);
+    const fila = data as unknown as ProductoDB | null;
+    if (fila && estaVisible(fila)) porId = mapearProducto(fila);
     if (porId && porId.slug === slug) return porId;
   }
 
@@ -88,3 +92,10 @@ export async function getProductosRelacionados(
   const otras = disponibles.filter((p) => p.categoria !== producto.categoria);
   return [...mismaCategoria, ...otras].slice(0, limite);
 }
+
+// Productos que tienen video, para el feed vertical (/videos). Primero los que
+// hay en existencia; los agotados van al final.
+export const getProductosConVideo = cache(async (): Promise<Producto[]> => {
+  const productos = (await getProductos()).filter((p) => p.video);
+  return [...productos].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
+});

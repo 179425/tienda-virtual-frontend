@@ -18,7 +18,7 @@ type Props = {
 
 export function ResumenPedido({ totales, enviando, errorGeneral, enlaceRespaldo }: Props) {
   return (
-    <aside className="h-fit rounded-2xl bg-resumenCarritoFondo p-6 text-resumenCarritoTexto lg:sticky lg:top-28">
+    <aside className="h-fit rounded-2xl bg-resumenCarritoFondo p-6 text-resumenCarritoTexto lg:sticky lg:top-6">
       <p className="font-display text-xl">Resumen</p>
 
       <div className="mt-4 flex flex-col gap-2 font-body text-sm text-resumenCarritoTextoSecundario">

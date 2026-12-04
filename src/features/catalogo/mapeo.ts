@@ -2,8 +2,11 @@ import { Producto, ProductoDB } from "@/lib/supabase/types";
 import { IMAGEN_RESERVA } from "@/lib/imagenes";
 import { slugify } from "@/lib/formato";
 
-export const COLUMNAS_PRODUCTO =
-  "id, name, description, category, image_url, sale_price, quantity, barcode, provider, has_iva";
+// Un producto oculto desde el panel no se muestra ni se puede pedir.
+// (null o columna inexistente = visible, como siempre.)
+export function estaVisible(fila: ProductoDB): boolean {
+  return fila.web_visible !== false;
+}
 
 // Convierte una fila de la tabla "products" al tipo que usa la interfaz.
 // El slug lleva el id al final ("jabon-liquido-12"): así la URL no se rompe si
@@ -21,5 +24,6 @@ export function mapearProducto(fila: ProductoDB): Producto {
       descripcion.length > 110 ? `${descripcion.slice(0, 110).trim()}…` : descripcion,
     imagen: fila.image_url?.trim() || IMAGEN_RESERVA,
     stock: Math.max(0, fila.quantity ?? 0),
+    video: fila.video_url?.trim() || null,
   };
 }

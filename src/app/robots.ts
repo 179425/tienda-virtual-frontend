@@ -3,7 +3,7 @@ import { SITIO_URL } from "@/lib/sitio";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/carrito", "/api/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/carrito", "/api/", "/gestion-searys"] },
     sitemap: `${SITIO_URL}/sitemap.xml`,
   };
 }

@@ -79,6 +79,28 @@ Si no las agregas, el pedido se guarda igual sin esos datos (el cliente los env�
 de WhatsApp). Si prefieres no intentarlo, pon `GUARDAR_DATOS_CLIENTE_EN_PEDIDO = false`.
 Recuerda que tu POS debe leer esas columnas si quieres verlas ahí.
 
+## Panel de administración y videos
+
+El panel vive en una ruta oculta: **`/gestion-searys`** (no aparece en menús, ni en el sitemap, y `robots.txt` la excluye).
+Para cambiar la dirección, renombra la carpeta `src/app/gestion-searys` y la línea de `src/app/robots.ts`.
+
+**Puesta en marcha (una sola vez):**
+1. Ejecuta `supabase-panel-tienda.sql` en Supabase (agrega `video_url` y `web_visible`). Mientras no lo hagas, la tienda funciona igual y el panel avisa.
+2. En Vercel (y `.env.local`) define `ADMIN_CLAVE` (mínimo 8 caracteres), `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. Sin `ADMIN_CLAVE` el panel queda desactivado.
+
+**Qué se puede hacer:** buscar productos (filtros sin foto, sin categoría, sin video, ocultos), subir foto y video, elegir categoría (o crear una),
+editar la descripción, ocultar un producto de la tienda y administrar los anuncios de la portada.
+
+**Cómo funciona la subida:** el servidor firma la subida y el navegador envía el archivo directo a Cloudinary; la clave secreta nunca sale del servidor.
+Las fotos se reducen a 1200 px antes de subir. Los videos se validan antes (MP4/MOV/WebM, máx. 20 s y 40 MB). Al mostrarlos, Cloudinary los entrega
+reducidos (540 px, calidad automática) y el feed solo carga el video que se ve y el siguiente.
+Los archivos reemplazados no se borran de Cloudinary: de vez en cuando limpia la carpeta `searys-store` desde su panel.
+
+**Feed vertical:** `/videos`. Aparece el botón "Ver en video" en la portada solo si hay al menos un producto con video.
+
+**Antes de publicar:** el panel se protege con una clave compartida (suficiente para empezar). Cuando actives RLS, este panel sigue funcionando
+porque usa `SUPABASE_SERVICE_ROLE_KEY` en el servidor; el paso siguiente sería pasar a usuarios con Supabase Auth.
+
 ## Seguridad: RLS (para cuando termines el desarrollo)
 
 Por ahora estás en desarrollo sin RLS y todo funciona con la anon key. **Antes de publicar**

@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { HORARIO_ATENCION, WHATSAPP_NUMERO, ZONA_COBERTURA } from "@/features/checkout/config";
 
 const ENLACE_WHATSAPP = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("¡Hola! Tengo una consulta sobre un pedido.")}`;
 
-export function Hero() {
+export function Hero({ hayVideos = false }: { hayVideos?: boolean }) {
   const datos: { titulo: string; texto: string }[] = [];
   if (ZONA_COBERTURA) datos.push({ titulo: "Cobertura", texto: ZONA_COBERTURA });
   if (HORARIO_ATENCION) datos.push({ titulo: "Horario", texto: HORARIO_ATENCION });
@@ -32,6 +33,17 @@ export function Hero() {
           >
             Escribir por WhatsApp
           </a>
+          {hayVideos && (
+            <Link
+              href="/videos"
+              className="inline-flex items-center justify-center gap-2 rounded-sm px-7 py-3.5 text-sm font-medium tracking-wider text-blanco ring-1 ring-inset ring-blanco/40 transition-colors hover:bg-blanco/10"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Ver en video
+            </Link>
+          )}
         </div>
 
         {datos.length > 0 && (
