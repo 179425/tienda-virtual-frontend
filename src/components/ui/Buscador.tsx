@@ -9,9 +9,10 @@ type CajaProps = {
   onEnviar: (e: React.FormEvent) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
   deshabilitado?: boolean;
+  onSalir?: () => void;
 };
 
-function CajaBusqueda({ valor, onCambio, onEnviar, inputRef, deshabilitado }: CajaProps) {
+function CajaBusqueda({ valor, onCambio, onEnviar, inputRef, deshabilitado, onSalir }: CajaProps) {
   return (
     <form onSubmit={onEnviar} role="search" className="order-3 w-full md:order-none md:flex-1">
       <div className="relative">
@@ -23,6 +24,7 @@ function CajaBusqueda({ valor, onCambio, onEnviar, inputRef, deshabilitado }: Ca
           value={valor}
           onChange={(e) => onCambio(e.target.value)}
           disabled={deshabilitado}
+          onBlur={onSalir}
           placeholder="Buscar productos, marcas y más..."
           aria-label="Buscar productos"
           className="w-full rounded-sm border border-bordeSuave/30 bg-buscadorFondo px-5 py-2.5 pr-12 font-body text-sm text-buscadorTexto placeholder:text-buscadorTexto/60 focus:outline-none focus:ring-2 focus:ring-acentoOro"
@@ -59,28 +61,40 @@ function BuscadorConParametros() {
     if (document.activeElement !== inputRef.current) setValor(enUrl);
   }, [enUrl]);
 
+  // El catálogo se lleva a la vista UNA sola vez por búsqueda. Repetirlo en cada letra
+  // (con el teclado del celular abierto y la lista cambiando de alto) hacía que la
+  // página se moviera sin parar. Se reinicia al borrar el texto o al salir del campo.
+  const llevado = useRef(false);
+
+  function llevarAlCatalogo() {
+    const catalogo = document.getElementById("catalogo");
+    if (!catalogo) return;
+    const falta = catalogo.getBoundingClientRect().top - 128; // deja libre el encabezado fijo
+    // Salto directo (no animado): una animación se pelea con la del teclado en el celular.
+    if (falta > 2) window.scrollTo({ top: window.scrollY + falta, behavior: "instant" });
+  }
+
   const buscar = useCallback(
-    (texto: string, reemplazar: boolean) => {
+    (texto: string, reemplazar: boolean, forzar = false) => {
       // En la home se conservan categoría y orden; desde otra página, se parte limpio.
       const params = new URLSearchParams(enInicio ? searchParams.toString() : "");
       if (texto.trim()) params.set("buscar", texto.trim());
       else params.delete("buscar");
 
       const consulta = params.toString();
-      const destino = `/${consulta ? `?${consulta}` : ""}#catalogo`;
-      if (reemplazar) {
-        router.replace(destino, { scroll: false });
-        // En la portada el catálogo queda debajo de la portada: se lleva a la vista
-        // para que la persona vea los resultados al escribir (una sola vez, no en cada tecla).
-        if (texto.trim()) {
-          const catalogo = document.getElementById("catalogo");
-          // 130 px: el encabezado fijo mide hasta ~116 px en móvil y no debe tapar el título.
-          if (catalogo && catalogo.getBoundingClientRect().top > 130) {
-            catalogo.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }
+      if (!reemplazar) {
+        router.push(`/${consulta ? `?${consulta}` : ""}#catalogo`);
+        return;
       }
-      else router.push(destino);
+
+      // Sin "#catalogo" mientras se escribe: el ancla podía mover la página en algunos navegadores.
+      router.replace(`/${consulta ? `?${consulta}` : ""}`, { scroll: false });
+      if (!texto.trim()) {
+        llevado.current = false;
+      } else if (forzar || !llevado.current) {
+        llevado.current = true;
+        llevarAlCatalogo();
+      }
     },
     [enInicio, router, searchParams]
   );
@@ -95,12 +109,22 @@ function BuscadorConParametros() {
 
   function manejarEnvio(e: React.FormEvent) {
     e.preventDefault();
-    buscar(valor, enInicio);
+    buscar(valor, enInicio, true);
     // En el celular, cerrar el teclado deja ver los resultados completos.
     inputRef.current?.blur();
   }
 
-  return <CajaBusqueda valor={valor} onCambio={setValor} onEnviar={manejarEnvio} inputRef={inputRef} />;
+  return (
+    <CajaBusqueda
+      valor={valor}
+      onCambio={setValor}
+      onEnviar={manejarEnvio}
+      onSalir={() => {
+        llevado.current = false;
+      }}
+      inputRef={inputRef}
+    />
+  );
 }
 
 export function Buscador() {

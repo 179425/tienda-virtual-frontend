@@ -142,3 +142,7 @@ Todos los pares de texto y fondo cumplen contraste AA (el más bajo es 5,3:1). E
 - El título del catálogo ya no queda tapado por el encabezado fijo al saltar a los resultados; el teclado se cierra al presionar buscar.
 - Si hay una categoría activa, avisa cuántos resultados hay en otras y ofrece "Buscar en todas".
 - Sin resultados: sugerencias, "Borrar búsqueda" y botón "Pedirlo por WhatsApp" con el mensaje prellenado.
+
+### Búsqueda en celular: sin saltos al escribir
+- El catálogo se lleva a la vista **una sola vez** por búsqueda (antes se repetía en varias letras en el celular). Se reinicia al borrar el texto o salir del campo; al presionar buscar se vuelve a llevar si hace falta.
+- El salto es directo (sin animación, que chocaba con la del teclado) y la URL de la búsqueda en vivo ya no lleva `#catalogo`.
