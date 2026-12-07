@@ -66,7 +66,17 @@ function BuscadorConParametros() {
 
       const consulta = params.toString();
       const destino = `/${consulta ? `?${consulta}` : ""}#catalogo`;
-      if (reemplazar) router.replace(destino, { scroll: false });
+      if (reemplazar) {
+        router.replace(destino, { scroll: false });
+        // En la portada el catálogo queda debajo de la portada: se lleva a la vista
+        // para que la persona vea los resultados al escribir (una sola vez, no en cada tecla).
+        if (texto.trim()) {
+          const catalogo = document.getElementById("catalogo");
+          if (catalogo && catalogo.getBoundingClientRect().top > 160) {
+            catalogo.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
       else router.push(destino);
     },
     [enInicio, router, searchParams]

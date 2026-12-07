@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCarritoStore } from "@/features/carrito/store";
 import { Buscador } from "./Buscador";
+import { registrarNavegacion } from "@/lib/navegacion";
 
 export function Header() {
   const totalItems = useCarritoStore((s) => s.totalItems());
@@ -13,7 +14,18 @@ export function Header() {
 
   // Solo la portada lleva el encabezado fijo (y se encoge un poco al bajar).
   // En categorías, productos y carrito se va con la página para no estorbar.
-  const fijo = usePathname() === "/";
+  const pathname = usePathname();
+  const fijo = pathname === "/";
+
+  // Cada cambio de página dentro de la tienda queda registrado (ver BotonVolver).
+  const primera = useRef(true);
+  useEffect(() => {
+    if (primera.current) {
+      primera.current = false;
+      return;
+    }
+    registrarNavegacion();
+  }, [pathname]);
 
   // Evita el desajuste de hidratación: el conteo del carrito
   // solo existe una vez que el localStorage se leyó en el cliente.

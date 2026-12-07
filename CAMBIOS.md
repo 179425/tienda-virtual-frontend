@@ -127,3 +127,11 @@ Todos los pares de texto y fondo cumplen contraste AA (el más bajo es 5,3:1). E
 
 **SEO**
 - Metadatos, Open Graph, imagen para compartir, datos estructurados de producto, sitemap, robots, 404 y página de error.
+
+## Mejoras de experiencia de usuario (diciembre 2026)
+
+- **Barra flotante del carrito** (`components/ui/BarraCarrito.tsx`): resumen y aviso "Agregado" en todas las páginas.
+- **Información de entrega y pago** (`features/checkout/InfoEntrega.tsx`): franja en la portada y tarjeta en el carrito. Se alimenta de `checkout/config.ts` (nuevo `MEDIOS_PAGO`). **Completa ZONA_COBERTURA, HORARIO_ATENCION, COSTO_DOMICILIO y MEDIOS_PAGO.**
+- **Búsqueda** lleva al catálogo al escribir; **volver** en el producto usa el historial real (`BotonVolver`); **"Mostrar más"** se recuerda por búsqueda/filtro.
+- **Carrito móvil**: subtotal por línea, botones de 44 px, "Deshacer" al quitar, barra fija con total y botón de confirmar, esqueleto de carga.
+- **Fotos** con `object-contain` y **selector de cantidad** en la tarjeta (− 2 +) cuando el producto ya está en el carrito.

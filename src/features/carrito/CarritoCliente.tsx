@@ -6,7 +6,7 @@ import { CambiosCarrito, useCarritoStore } from "./store";
 import { FormularioEntrega } from "./FormularioEntrega";
 import { ResumenPedido } from "./ResumenPedido";
 import { formatearPrecio } from "@/lib/formato";
-import { EnlaceBoton } from "@/components/ui/Boton";
+import { Boton, EnlaceBoton } from "@/components/ui/Boton";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
 import {
   construirEnlaceWhatsApp,
@@ -23,6 +23,8 @@ import {
   validarDatosCliente,
 } from "@/features/checkout/validacion";
 import { PEDIDO_MINIMO } from "@/features/checkout/config";
+import { InfoEntrega } from "@/features/checkout/InfoEntrega";
+import { ProductoCarrito } from "@/lib/supabase/types";
 
 function describirCambios(c: CambiosCarrito): string[] {
   const avisos: string[] = [];
@@ -36,6 +38,7 @@ function describirCambios(c: CambiosCarrito): string[] {
 }
 
 type Confirmado = { numero: string; enlace: string; abierto: boolean };
+type Quitado = { producto: ProductoCarrito; cantidad: number };
 
 export function CarritoCliente() {
   const [montado, setMontado] = useState(false);
@@ -46,6 +49,8 @@ export function CarritoCliente() {
   const [errores, setErrores] = useState<ErroresCliente>({});
   const [trampa, setTrampa] = useState("");
   const [confirmado, setConfirmado] = useState<Confirmado | null>(null);
+  const [quitado, setQuitado] = useState<Quitado | null>(null);
+  const zonaError = useRef<HTMLDivElement>(null);
   // Número del intento en curso. Se conserva mientras el carrito y los datos no cambien,
   // así un reintento (por una red caída) es el MISMO pedido y no uno nuevo.
   const intento = useRef<{ firma: string; numero: string } | null>(null);
@@ -54,6 +59,7 @@ export function CarritoCliente() {
   const datos = useCarritoStore((s) => s.datosCliente);
   const actualizarCantidad = useCarritoStore((s) => s.actualizarCantidad);
   const quitar = useCarritoStore((s) => s.quitar);
+  const agregar = useCarritoStore((s) => s.agregar);
   const vaciar = useCarritoStore((s) => s.vaciar);
   const sincronizar = useCarritoStore((s) => s.sincronizar);
   const guardarDatosCliente = useCarritoStore((s) => s.guardarDatosCliente);
@@ -78,6 +84,29 @@ export function CarritoCliente() {
       activo = false;
     };
   }, []);
+
+  // Quitar un producto se puede deshacer unos segundos (un toque sin querer no debe costar el pedido).
+  function quitarConDeshacer(producto: ProductoCarrito, cantidad: number) {
+    quitar(producto.id);
+    setQuitado({ producto, cantidad });
+  }
+
+  function deshacerQuitar() {
+    if (!quitado) return;
+    agregar(quitado.producto, quitado.cantidad);
+    setQuitado(null);
+  }
+
+  useEffect(() => {
+    if (!quitado) return;
+    const t = setTimeout(() => setQuitado(null), 6000);
+    return () => clearTimeout(t);
+  }, [quitado]);
+
+  // En móvil el aviso de error queda sobre el formulario: se lleva a la vista para que no pase desapercibido.
+  useEffect(() => {
+    if (errorGeneral || enlaceRespaldo) zonaError.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [errorGeneral, enlaceRespaldo]);
 
   function cambiarCampo(campo: keyof DatosCliente, valor: string) {
     guardarDatosCliente({ [campo]: valor } as Partial<DatosCliente>);
@@ -175,7 +204,31 @@ export function CarritoCliente() {
     }
   }
 
-  if (!montado) return null;
+  if (!montado) {
+    // Esqueleto con la altura aproximada del carrito: evita el parpadeo en blanco.
+    return (
+      <div aria-hidden="true" className="grid animate-pulse gap-4">
+        <div className="h-28 rounded-2xl bg-fondoSuave" />
+        <div className="h-28 rounded-2xl bg-fondoSuave" />
+      </div>
+    );
+  }
+
+  const avisoDeshacer = quitado && (
+    <div
+      role="status"
+      className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-sm bg-black px-4 py-3 font-body text-sm text-blanco shadow-lg ring-1 ring-acentoOro/60 lg:bottom-6"
+    >
+      <span className="line-clamp-1">Quitaste {quitado.producto.nombre}</span>
+      <button
+        type="button"
+        onClick={deshacerQuitar}
+        className="min-h-11 shrink-0 px-2 font-medium text-acentoOro underline underline-offset-4"
+      >
+        Deshacer
+      </button>
+    </div>
+  );
 
   if (confirmado) {
     return (
@@ -209,6 +262,7 @@ export function CarritoCliente() {
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-bordeSuave/40 py-20 text-center">
+        {avisoDeshacer}
         {avisos.length > 0 && (
           <div className="mx-auto mb-6 max-w-md rounded-xl bg-fondoSuave p-4 text-left font-body text-sm text-textoPrincipal">
             {avisos.map((a) => (
@@ -231,7 +285,8 @@ export function CarritoCliente() {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
+    <div className="grid gap-10 pb-28 lg:grid-cols-[1fr_340px] lg:pb-0">
+      {avisoDeshacer}
       <div className="flex flex-col gap-8">
         {avisos.length > 0 && (
           <div role="status" className="rounded-xl bg-fondoSuave p-4 font-body text-sm text-textoPrincipal">
@@ -247,12 +302,12 @@ export function CarritoCliente() {
               key={producto.id}
               className="flex gap-4 rounded-2xl bg-white/60 p-4 ring-1 ring-bordeSuave/20"
             >
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-fondoSuave">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-bordeSuave/15">
                 <ImagenProducto
                   src={producto.imagen}
                   alt={producto.nombre}
                   sizes="96px"
-                  className="object-cover"
+                  className="object-contain p-1"
                 />
               </div>
 
@@ -266,41 +321,52 @@ export function CarritoCliente() {
                       {producto.nombre}
                     </Link>
                     <p className="font-body tabular-nums text-sm text-textoPrincipal/70">
-                      {formatearPrecio(producto.precio)}
+                      {formatearPrecio(producto.precio)} c/u
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => quitar(producto.id)}
+                    onClick={() => quitarConDeshacer(producto, cantidad)}
                     aria-label={`Quitar ${producto.nombre} del carrito`}
-                    className="font-body text-xs text-textoAlerta hover:underline"
+                    className="-mr-2 -mt-2 min-h-11 px-3 font-body text-sm text-textoAlerta hover:underline"
                   >
                     Quitar
                   </button>
                 </div>
 
-                <div className="flex items-center rounded-sm border border-bordeSuave/40 w-fit">
-                  <button
-                    type="button"
-                    aria-label="Reducir cantidad"
-                    onClick={() => actualizarCantidad(producto.id, cantidad - 1)}
-                    className="px-3 py-1 font-body text-base text-textoSubtitulo hover:text-textoPrincipal"
-                  >
-                    −
-                  </button>
-                  <span className="w-8 text-center font-body tabular-nums text-sm">{cantidad}</span>
-                  <button
-                    type="button"
-                    aria-label="Aumentar cantidad"
-                    onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
-                    disabled={cantidad >= producto.stock}
-                    className="px-3 py-1 font-body text-base text-textoSubtitulo hover:text-textoPrincipal disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-textoSubtitulo"
-                  >
-                    +
-                  </button>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex w-fit items-center rounded-sm border border-bordeSuave/40">
+                    <button
+                      type="button"
+                      aria-label={cantidad <= 1 ? `Quitar ${producto.nombre}` : "Reducir cantidad"}
+                      onClick={() =>
+                        cantidad <= 1
+                          ? quitarConDeshacer(producto, cantidad)
+                          : actualizarCantidad(producto.id, cantidad - 1)
+                      }
+                      className="flex h-11 w-11 items-center justify-center font-body text-xl text-textoSubtitulo hover:text-textoPrincipal"
+                    >
+                      −
+                    </button>
+                    <span className="w-9 text-center font-body tabular-nums text-sm" aria-live="polite">
+                      {cantidad}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Aumentar cantidad"
+                      onClick={() => actualizarCantidad(producto.id, cantidad + 1)}
+                      disabled={cantidad >= producto.stock}
+                      className="flex h-11 w-11 items-center justify-center font-body text-xl text-textoSubtitulo hover:text-textoPrincipal disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-textoSubtitulo"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <p className="font-body text-base font-bold tabular-nums text-textoSubtitulo">
+                    {formatearPrecio(producto.precio * cantidad)}
+                  </p>
                 </div>
                 {cantidad >= producto.stock && (
-                  <p className="mt-1 font-body tabular-nums text-[11px] text-textoPrincipal/70">
+                  <p className="mt-1 font-body tabular-nums text-xs text-textoPrincipal/70">
                     Máximo disponible: {producto.stock}
                   </p>
                 )}
@@ -308,6 +374,27 @@ export function CarritoCliente() {
             </li>
           ))}
         </ul>
+
+        <InfoEntrega variante="tarjeta" />
+
+        <div ref={zonaError} className="lg:hidden">
+          {errorGeneral && (
+            <p role="alert" className="rounded-sm bg-textoAlerta/10 p-4 font-body text-sm text-textoAlerta">
+              {errorGeneral}
+            </p>
+          )}
+          {enlaceRespaldo && (
+            <EnlaceBoton
+              href={enlaceRespaldo}
+              target="_blank"
+              rel="noopener noreferrer"
+              variante="secundario"
+              className="mt-3 w-full"
+            >
+              Abrir WhatsApp
+            </EnlaceBoton>
+          )}
+        </div>
 
         <FormularioEntrega
           datos={datos}
@@ -325,6 +412,25 @@ export function CarritoCliente() {
         errorGeneral={errorGeneral}
         enlaceRespaldo={enlaceRespaldo}
       />
+
+      {/* Móvil: total y botón siempre a la mano, sin tener que bajar hasta el final. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-acentoOro/40 bg-black px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-4">
+          <div className="font-body text-resumenCarritoTexto">
+            <p className="text-xs text-resumenCarritoTextoSecundario">Total</p>
+            <p className="text-lg font-semibold tabular-nums">{formatearPrecio(totales.total)}</p>
+          </div>
+          <Boton
+            type="submit"
+            form="form-pedido"
+            disabled={enviando || totales.faltaParaMinimo > 0}
+            variante="secundario"
+            className="flex-1"
+          >
+            {enviando ? "Enviando..." : "Confirmar por WhatsApp"}
+          </Boton>
+        </div>
+      </div>
     </div>
   );
 }

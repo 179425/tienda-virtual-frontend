@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductoLista } from "@/lib/supabase/types";
 import { normalizarTexto } from "@/lib/formato";
@@ -8,6 +8,25 @@ import { ProductGrid } from "./ProductGrid";
 import { Orden, ordenarProductos } from "./orden";
 
 const POR_PAGINA = 24;
+
+// Cuántos productos se habían cargado para cada búsqueda/filtro: al volver de un
+// producto, la lista sigue como estaba (sin esto volvía a 24 y se perdía el lugar).
+function leerVisibles(clave: string): number {
+  try {
+    const guardado = Number(sessionStorage.getItem(`catalogo-visibles:${clave}`));
+    return Number.isFinite(guardado) && guardado >= POR_PAGINA ? guardado : POR_PAGINA;
+  } catch {
+    return POR_PAGINA;
+  }
+}
+
+function guardarVisibles(clave: string, n: number) {
+  try {
+    sessionStorage.setItem(`catalogo-visibles:${clave}`, String(n));
+  } catch {
+    /* sin almacenamiento: simplemente no se recuerda */
+  }
+}
 
 const ORDENES: { valor: Orden; etiqueta: string }[] = [
   { valor: "nombre", etiqueta: "Nombre (A–Z)" },
@@ -32,8 +51,11 @@ export function CatalogoCliente({
   const ordenParam = searchParams.get("orden");
   const orden: Orden = ORDENES.some((o) => o.valor === ordenParam) ? (ordenParam as Orden) : "nombre";
 
-  const [visibles, setVisibles] = useState(POR_PAGINA);
-  useEffect(() => setVisibles(POR_PAGINA), [busqueda, categoria, orden]);
+  // Se calcula en el primer pintado (este componente solo se dibuja en el navegador),
+  // así el scroll al volver cae en el lugar correcto.
+  const clave = searchParams.toString();
+  const [estadoVisibles, setEstadoVisibles] = useState(() => ({ clave, n: leerVisibles(clave) }));
+  const visibles = estadoVisibles.clave === clave ? estadoVisibles.n : leerVisibles(clave);
 
   // Texto de búsqueda de cada producto, calculado una sola vez.
   const indice = useMemo(
@@ -153,7 +175,11 @@ export function CatalogoCliente({
         <div className="mt-10 text-center">
           <button
             type="button"
-            onClick={() => setVisibles((v) => v + POR_PAGINA)}
+            onClick={() => {
+              const n = visibles + POR_PAGINA;
+              setEstadoVisibles({ clave, n });
+              guardarVisibles(clave, n);
+            }}
             className="rounded-sm border border-bordeSuave bg-transparent px-6 py-3 font-body text-sm font-medium text-botonTercerioTexto transition-colors hover:bg-fondoSuave"
           >
             Mostrar más ({faltan} restantes)

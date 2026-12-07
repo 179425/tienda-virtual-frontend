@@ -7,6 +7,7 @@ import { getAnuncios } from "@/features/anuncios/data";
 import { AnunciosBanner } from "@/features/anuncios/AnunciosBanner";
 import { Hero } from "@/features/inicio/Hero";
 import { CategoriasRapidas } from "@/features/inicio/CategoriasRapidas";
+import { InfoEntrega } from "@/features/checkout/InfoEntrega";
 import { WHATSAPP_NUMERO } from "@/features/checkout/config";
 import { DatosEstructurados } from "@/components/ui/DatosEstructurados";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
@@ -54,6 +55,7 @@ export default async function Home() {
       <DatosEstructurados datos={datosEstructurados} />
 
       <Hero hayVideos={conVideo.length > 0} />
+      <InfoEntrega />
       <AnunciosBanner anuncios={anuncios} />
       <CategoriasRapidas categorias={categorias} />
 

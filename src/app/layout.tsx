@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Marcellus, Jost } from "next/font/google";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
+import { BarraCarrito } from "@/components/ui/BarraCarrito";
 import { NOMBRE_TIENDA, SITIO_URL } from "@/lib/sitio";
 import "./globals.css";
 
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <BarraCarrito />
       </body>
     </html>
   );

@@ -4,9 +4,7 @@ import { Totales } from "@/features/checkout/totales";
 import {
   COSTO_DOMICILIO,
   DOMICILIO_GRATIS_DESDE,
-  HORARIO_ATENCION,
   PEDIDO_MINIMO,
-  ZONA_COBERTURA,
 } from "@/features/checkout/config";
 
 type Props = {
@@ -54,20 +52,8 @@ export function ResumenPedido({ totales, enviando, errorGeneral, enlaceRespaldo 
         </p>
       )}
 
-      <p className="mt-3 font-body text-xs text-resumenCarritoTextoSecundario/60">
-        El pago se coordina directamente por WhatsApp.
-      </p>
-      {ZONA_COBERTURA && (
-        <p className="mt-1 font-body text-xs text-resumenCarritoTextoSecundario/60">
-          Cobertura: {ZONA_COBERTURA}
-        </p>
-      )}
-      {HORARIO_ATENCION && (
-        <p className="mt-1 font-body text-xs text-resumenCarritoTextoSecundario/60">
-          Horario: {HORARIO_ATENCION}
-        </p>
-      )}
-
+      {/* En móvil el botón y los avisos van en la barra inferior y sobre el formulario. */}
+      <div className="hidden lg:block">
       <Boton
         type="submit"
         form="form-pedido"
@@ -94,6 +80,7 @@ export function ResumenPedido({ totales, enviando, errorGeneral, enlaceRespaldo 
           Abrir WhatsApp
         </EnlaceBoton>
       )}
+      </div>
     </aside>
   );
 }

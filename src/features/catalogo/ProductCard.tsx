@@ -16,13 +16,13 @@ export function ProductCard({
   return (
     <article className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-bordeSuave/25 transition-shadow hover:ring-acentoOro hover:shadow-md">
       <Link href={`/producto/${producto.slug}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-fondoSuave">
+        <div className="relative aspect-square overflow-hidden bg-white">
           <ImagenProducto
             src={producto.imagen}
             alt={producto.nombre}
             sizes="(max-width: 768px) 50vw, (max-width: 1152px) 33vw, 276px"
             priority={prioridad}
-            className={`object-cover transition-transform duration-300 group-hover:scale-105 ${
+            className={`object-contain p-3 transition-transform duration-300 group-hover:scale-105 ${
               agotado ? "grayscale opacity-60" : ""
             }`}
           />
@@ -49,9 +49,13 @@ export function ProductCard({
         </div>
       </Link>
 
+      {/* El control va sobre la esquina de la foto (un cuadrado del mismo tamaño que la imagen),
+          así nunca tapa el precio aunque se convierta en selector de cantidad. */}
       {!agotado && (
-        <div className="absolute bottom-3 right-3">
-          <BotonAgregarRapido producto={producto} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
+          <div className="pointer-events-auto absolute bottom-3 right-3">
+            <BotonAgregarRapido producto={producto} />
+          </div>
         </div>
       )}
     </article>

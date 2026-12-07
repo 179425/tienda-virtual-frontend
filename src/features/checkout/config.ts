@@ -18,3 +18,8 @@ export const HORARIO_ATENCION = ""; // ej: "Lunes a sábado, 8:00 a. m. a 7:00 p
 // cliente en el pedido"). Si no existen, el pedido se guarda igual sin esos
 // datos y el cliente los envía en el mensaje de WhatsApp.
 export const GUARDAR_DATOS_CLIENTE_EN_PEDIDO = true;
+
+// Medios de pago que aceptas (texto libre que se muestra al cliente).
+// Ej: "Efectivo, Nequi o transferencia al recibir". Si lo dejas vacío se dice
+// que el pago se coordina por WhatsApp.
+export const MEDIOS_PAGO = "";

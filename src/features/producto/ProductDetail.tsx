@@ -7,6 +7,7 @@ import { formatearPrecio, urlCategoria } from "@/lib/formato";
 import { useCarritoStore } from "@/features/carrito/store";
 import { Boton } from "@/components/ui/Boton";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 
 export function ProductDetail({ producto }: { producto: Producto }) {
   const [cantidad, setCantidad] = useState(1);
@@ -53,29 +54,15 @@ export function ProductDetail({ producto }: { producto: Producto }) {
     // Escritorio (md+): vuelve a dos columnas contenidas, con la imagen en su
     // proporción normal, para que no se vea estirada en pantallas anchas.
     <div className="md:mx-auto md:max-w-6xl md:grid md:grid-cols-2 md:gap-16 md:px-5 md:py-12">
-      <div className="relative h-[45vh] min-h-[320px] w-full overflow-hidden bg-fondoSuave md:h-auto md:aspect-[4/5] md:rounded-2xl">
+      <div className="relative h-[45vh] min-h-[320px] w-full overflow-hidden bg-white md:h-auto md:aspect-[4/5] md:rounded-2xl">
         <ImagenProducto
           src={producto.imagen}
           alt={producto.nombre}
           sizes="(max-width: 768px) 100vw, 50vw"
-          className={`object-cover ${agotado ? "grayscale opacity-60" : ""}`}
+          className={`object-contain p-4 ${agotado ? "grayscale opacity-60" : ""}`}
           priority
         />
-        <Link
-          href="/"
-          aria-label="Volver al catálogo"
-          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-blanco/90 text-textoPrincipal shadow-sm backdrop-blur hover:bg-blanco md:hidden"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M14 6l-6 6 6 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Link>
+        <BotonVolver className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-blanco/90 text-textoPrincipal shadow-sm backdrop-blur hover:bg-blanco md:hidden" />
       </div>
 
       {/* Información del producto: debajo de la imagen en móvil, al lado en escritorio */}
