@@ -18,6 +18,8 @@ function CajaBusqueda({ valor, onCambio, onEnviar, inputRef, deshabilitado }: Ca
         <input
           ref={inputRef}
           type="search"
+          enterKeyHint="search"
+          autoComplete="off"
           value={valor}
           onChange={(e) => onCambio(e.target.value)}
           disabled={deshabilitado}
@@ -72,7 +74,8 @@ function BuscadorConParametros() {
         // para que la persona vea los resultados al escribir (una sola vez, no en cada tecla).
         if (texto.trim()) {
           const catalogo = document.getElementById("catalogo");
-          if (catalogo && catalogo.getBoundingClientRect().top > 160) {
+          // 130 px: el encabezado fijo mide hasta ~116 px en móvil y no debe tapar el título.
+          if (catalogo && catalogo.getBoundingClientRect().top > 130) {
             catalogo.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         }
@@ -93,6 +96,8 @@ function BuscadorConParametros() {
   function manejarEnvio(e: React.FormEvent) {
     e.preventDefault();
     buscar(valor, enInicio);
+    // En el celular, cerrar el teclado deja ver los resultados completos.
+    inputRef.current?.blur();
   }
 
   return <CajaBusqueda valor={valor} onCambio={setValor} onEnviar={manejarEnvio} inputRef={inputRef} />;

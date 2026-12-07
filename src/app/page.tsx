@@ -59,7 +59,7 @@ export default async function Home() {
       <AnunciosBanner anuncios={anuncios} />
       <CategoriasRapidas categorias={categorias} />
 
-      <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-10">
+      <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-32 px-5 py-10">
         <h2 className="mb-6 font-display text-3xl font-extrabold tracking-tight text-textoPrincipal">
           Catálogo
         </h2>

@@ -29,3 +29,40 @@ export function slugify(texto: string): string {
 export function urlCategoria(categoria: string): string {
   return `/categoria/${slugify(categoria)}`;
 }
+
+// Parte un texto en trozos para marcar lo que coincide con la búsqueda (sin importar
+// tildes ni mayúsculas). Se normaliza letra por letra para que las posiciones coincidan
+// con el texto original.
+export function trocearCoincidencias(
+  texto: string,
+  terminos: string[]
+): { texto: string; marcado: boolean }[] {
+  if (terminos.length === 0) return [{ texto, marcado: false }];
+
+  const letras = Array.from(texto);
+  const normal = letras.map((c) => {
+    const n = normalizarTexto(c);
+    return n.length === 1 ? n : c.toLowerCase();
+  });
+  const plano = normal.join("");
+  const marcas = new Array<boolean>(letras.length).fill(false);
+
+  for (const t of terminos) {
+    if (!t) continue;
+    let desde = 0;
+    for (;;) {
+      const i = plano.indexOf(t, desde);
+      if (i === -1) break;
+      for (let k = i; k < i + t.length && k < marcas.length; k++) marcas[k] = true;
+      desde = i + t.length;
+    }
+  }
+
+  const trozos: { texto: string; marcado: boolean }[] = [];
+  letras.forEach((c, i) => {
+    const ultimo = trozos[trozos.length - 1];
+    if (ultimo && ultimo.marcado === marcas[i]) ultimo.texto += c;
+    else trozos.push({ texto: c, marcado: marcas[i] });
+  });
+  return trozos;
+}

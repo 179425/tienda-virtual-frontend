@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductoLista } from "@/lib/supabase/types";
 import { normalizarTexto } from "@/lib/formato";
+import { WHATSAPP_NUMERO } from "@/features/checkout/config";
 import { ProductGrid } from "./ProductGrid";
-import { Orden, ordenarProductos } from "./orden";
+import { Orden, ordenarPorRelevancia, ordenarProductos } from "./orden";
 
 const POR_PAGINA = 24;
 
@@ -29,6 +30,7 @@ function guardarVisibles(clave: string, n: number) {
 }
 
 const ORDENES: { valor: Orden; etiqueta: string }[] = [
+  { valor: "relevancia", etiqueta: "Más relevantes" },
   { valor: "nombre", etiqueta: "Nombre (A–Z)" },
   { valor: "precio-asc", etiqueta: "Precio: menor a mayor" },
   { valor: "precio-desc", etiqueta: "Precio: mayor a menor" },
@@ -49,7 +51,12 @@ export function CatalogoCliente({
   const busqueda = searchParams.get("buscar") ?? "";
   const categoria = searchParams.get("categoria");
   const ordenParam = searchParams.get("orden");
-  const orden: Orden = ORDENES.some((o) => o.valor === ordenParam) ? (ordenParam as Orden) : "nombre";
+  const buscando = busqueda.trim().length > 0;
+  // Al buscar, lo más parecido va primero; sin búsqueda, por nombre.
+  const ordenInicial: Orden = buscando ? "relevancia" : "nombre";
+  const ordenElegido = ORDENES.find((o) => o.valor === ordenParam)?.valor;
+  const orden: Orden = ordenElegido && (buscando || ordenElegido !== "relevancia") ? ordenElegido : ordenInicial;
+  const ordenesVisibles = buscando ? ORDENES : ORDENES.filter((o) => o.valor !== "relevancia");
 
   // Se calcula en el primer pintado (este componente solo se dibuja en el navegador),
   // así el scroll al volver cae en el lugar correcto.
@@ -62,23 +69,27 @@ export function CatalogoCliente({
     () =>
       productos.map((p) => ({
         producto: p,
+        nombre: normalizarTexto(p.nombre),
         texto: normalizarTexto(`${p.nombre} ${p.descripcion_corta} ${p.categoria}`),
       })),
     [productos]
   );
 
-  const filtrados = useMemo(() => {
-    // Sin tildes ni mayúsculas, y todas las palabras deben aparecer ("jabon liquido").
-    const terminos = normalizarTexto(busqueda).split(/\s+/).filter(Boolean);
-    const coincidencias = indice
-      .filter(
-        ({ producto, texto }) =>
-          (!categoria || producto.categoria === categoria) &&
-          terminos.every((t) => texto.includes(t))
-      )
-      .map(({ producto }) => producto);
-    return ordenarProductos(coincidencias, orden);
-  }, [indice, busqueda, categoria, orden]);
+  // Sin tildes ni mayúsculas, y todas las palabras deben aparecer ("jabon liquido").
+  const terminos = useMemo(() => normalizarTexto(busqueda).split(/\s+/).filter(Boolean), [busqueda]);
+
+  const { filtrados, enOtrasCategorias } = useMemo(() => {
+    const deLaBusqueda = indice.filter(({ texto }) => terminos.every((t) => texto.includes(t)));
+    const coincidencias = deLaBusqueda.filter(({ producto }) => !categoria || producto.categoria === categoria);
+    return {
+      filtrados:
+        orden === "relevancia"
+          ? ordenarPorRelevancia(coincidencias, terminos)
+          : ordenarProductos(coincidencias.map(({ producto }) => producto), orden),
+      // Cuántos más hay en otras categorías (para no dejar a la persona creyendo que no existe).
+      enOtrasCategorias: categoria && terminos.length ? deLaBusqueda.length - coincidencias.length : 0,
+    };
+  }, [indice, terminos, categoria, orden]);
 
   function cambiarUrl(cambios: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -90,7 +101,7 @@ export function CatalogoCliente({
     router.replace(`/${consulta ? `?${consulta}` : ""}#catalogo`, { scroll: false });
   }
 
-  const hayFiltros = Boolean(busqueda.trim() || categoria || orden !== "nombre");
+  const hayFiltros = Boolean(buscando || categoria || orden !== ordenInicial);
   const mostrados = filtrados.slice(0, visibles);
   const faltan = filtrados.length - mostrados.length;
 
@@ -131,45 +142,93 @@ export function CatalogoCliente({
         </div>
       )}
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p aria-live="polite" className="font-body text-sm text-textoPrincipal/70">
+      {/* Una sola fila compacta: cuántos resultados, cómo limpiar y cómo ordenar. */}
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <p aria-live="polite" className="min-w-0 font-body text-sm text-textoPrincipal/70">
           {filtrados.length} {filtrados.length === 1 ? "producto" : "productos"}
-          {busqueda.trim() && (
+          {buscando && (
             <>
               {" "}
               para “<span className="font-medium text-textoPrincipal">{busqueda.trim()}</span>”
             </>
           )}
+          {hayFiltros && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={() => cambiarUrl({ buscar: null, categoria: null, orden: null })}
+                className="min-h-8 font-medium text-textoSubtitulo underline underline-offset-4"
+              >
+                {buscando ? "Borrar búsqueda" : "Limpiar filtros"}
+              </button>
+            </>
+          )}
         </p>
 
-        <div className="flex items-center gap-3">
-          {hayFiltros && (
-            <button
-              type="button"
-              onClick={() => cambiarUrl({ buscar: null, categoria: null, orden: null })}
-              className="font-body text-sm text-textoSubtitulo underline-offset-4 hover:underline"
-            >
-              Limpiar filtros
-            </button>
-          )}
-          <label className="flex items-center gap-2 font-body text-sm text-textoPrincipal/70">
-            <span className="sr-only sm:not-sr-only">Ordenar</span>
-            <select
-              value={orden}
-              onChange={(e) => cambiarUrl({ orden: e.target.value === "nombre" ? null : e.target.value })}
-              className="rounded-sm border border-bordeSuave/40 bg-white/60 px-3 py-2 font-body text-sm text-textoPrincipal"
-            >
-              {ORDENES.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  {o.etiqueta}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <label className="flex shrink-0 items-center gap-2 font-body text-sm text-textoPrincipal/70">
+          <span className="sr-only sm:not-sr-only">Ordenar</span>
+          <select
+            value={orden}
+            onChange={(e) => cambiarUrl({ orden: e.target.value === ordenInicial ? null : e.target.value })}
+            className="max-w-[9.5rem] rounded-sm border border-bordeSuave/40 bg-white/60 px-2 py-2 font-body text-sm text-textoPrincipal sm:max-w-none sm:px-3"
+          >
+            {ordenesVisibles.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.etiqueta}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      <ProductGrid productos={mostrados} prioridad={4} />
+      {enOtrasCategorias > 0 && (
+        <p className="mb-4 rounded-sm bg-fondoSuave px-4 py-3 font-body text-sm text-textoPrincipal">
+          Estás viendo solo <span className="font-medium">{categoria}</span>. Hay {enOtrasCategorias} más en otras
+          categorías.{" "}
+          <button
+            type="button"
+            onClick={() => cambiarUrl({ categoria: null })}
+            className="font-medium text-textoSubtitulo underline underline-offset-4"
+          >
+            Buscar en todas
+          </button>
+        </p>
+      )}
+
+      {filtrados.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-bordeSuave/40 px-5 py-14 text-center">
+          <p className="font-display text-xl text-textoPrincipal">
+            {buscando ? `No encontramos “${busqueda.trim()}”` : "No hay productos con estos filtros"}
+          </p>
+          <p className="mt-2 font-body text-sm text-textoPrincipal/70">
+            Revisa que esté bien escrito, prueba con una sola palabra o pídenoslo y te decimos si lo conseguimos.
+          </p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            {hayFiltros && (
+              <button
+                type="button"
+                onClick={() => cambiarUrl({ buscar: null, categoria: null, orden: null })}
+                className="inline-flex min-h-11 items-center justify-center rounded-sm border border-bordeSuave px-6 font-body text-sm font-medium text-botonTercerioTexto hover:bg-fondoSuave"
+              >
+                {buscando ? "Borrar búsqueda" : "Limpiar filtros"}
+              </button>
+            )}
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(
+                buscando ? `¡Hola! Estoy buscando: ${busqueda.trim()}. ¿Lo tienen?` : "¡Hola! Tengo una consulta sobre un producto."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center rounded-sm bg-botonSecundarioFondo px-6 font-body text-sm font-medium tracking-wider text-botonSecundarioTexto hover:brightness-95"
+            >
+              Pedirlo por WhatsApp
+            </a>
+          </div>
+        </div>
+      ) : (
+        <ProductGrid productos={mostrados} prioridad={4} terminos={terminos} />
+      )}
 
       {faltan > 0 && (
         <div className="mt-10 text-center">

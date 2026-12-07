@@ -135,3 +135,10 @@ Todos los pares de texto y fondo cumplen contraste AA (el más bajo es 5,3:1). E
 - **Búsqueda** lleva al catálogo al escribir; **volver** en el producto usa el historial real (`BotonVolver`); **"Mostrar más"** se recuerda por búsqueda/filtro.
 - **Carrito móvil**: subtotal por línea, botones de 44 px, "Deshacer" al quitar, barra fija con total y botón de confirmar, esqueleto de carga.
 - **Fotos** con `object-contain` y **selector de cantidad** en la tarjeta (− 2 +) cuando el producto ya está en el carrito.
+
+### Búsqueda más clara
+- Resultados **por relevancia** (nombre que empieza con lo escrito primero; coincidencias solo en la descripción al final) y con la coincidencia **resaltada**.
+- Barra de resultados compacta (cantidad + "Borrar búsqueda" + orden en una fila) para que las tarjetas se vean antes.
+- El título del catálogo ya no queda tapado por el encabezado fijo al saltar a los resultados; el teclado se cierra al presionar buscar.
+- Si hay una categoría activa, avisa cuántos resultados hay en otras y ofrece "Buscar en todas".
+- Sin resultados: sugerencias, "Borrar búsqueda" y botón "Pedirlo por WhatsApp" con el mensaje prellenado.

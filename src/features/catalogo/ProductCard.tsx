@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { ProductoLista } from "@/lib/supabase/types";
-import { formatearPrecio } from "@/lib/formato";
+import { formatearPrecio, trocearCoincidencias } from "@/lib/formato";
 import { ImagenProducto } from "@/components/ui/ImagenProducto";
 import { BotonAgregarRapido } from "./BotonAgregarRapido";
 
 export function ProductCard({
   producto,
   prioridad = false,
+  terminos = [],
 }: {
   producto: ProductoLista;
   prioridad?: boolean;
+  terminos?: string[];
 }) {
   const agotado = producto.stock <= 0;
 
@@ -41,7 +43,15 @@ export function ProductCard({
         <div className={`p-4 pb-5 ${agotado ? "opacity-70" : ""}`}>
           <p className="text-xs text-textoEtiqueta">{producto.categoria}</p>
           <h3 className="mt-1 line-clamp-2 font-display text-lg leading-snug text-textoPrincipal">
-            {producto.nombre}
+            {trocearCoincidencias(producto.nombre, terminos).map((t, i) =>
+              t.marcado ? (
+                <mark key={i} className="rounded-sm bg-fondoChampan px-0.5 text-textoPrincipal">
+                  {t.texto}
+                </mark>
+              ) : (
+                <span key={i}>{t.texto}</span>
+              )
+            )}
           </h3>
           <p className="mt-3 font-body text-lg font-bold tabular-nums text-textoSubtitulo">
             {formatearPrecio(producto.precio)}

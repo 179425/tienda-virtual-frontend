@@ -5,9 +5,11 @@ import { ProductCard } from "./ProductCard";
 export function ProductGrid({
   productos,
   prioridad = 0,
+  terminos = [],
 }: {
   productos: ProductoLista[];
   prioridad?: number;
+  terminos?: string[];
 }) {
   if (productos.length === 0) {
     return (
@@ -23,7 +25,7 @@ export function ProductGrid({
   return (
     <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {productos.map((p, i) => (
-        <ProductCard key={p.id} producto={p} prioridad={i < prioridad} />
+        <ProductCard key={p.id} producto={p} prioridad={i < prioridad} terminos={terminos} />
       ))}
     </div>
   );
